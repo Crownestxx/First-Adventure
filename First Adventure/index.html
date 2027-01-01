@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Adventure</title>
+<meta name="claude:search" content="A beginner D&amp;D character builder in a parchment and ink fantasy style. A new player answers seven short steps to make a level 3 hero from any of the 12 classes, or picks a ready-made hero, then gets an easy character sheet that rolls dice and a practice fight against a goblin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --page:#ecdfc0; --page-lit:#f6edd6; --page-deep:#dccba2; --rule:#b59d6d;
+  --ink:#2a1c12; --ink-soft:#5f4a35; --rubric:#8e2418; --rubric-deep:#6b170f;
+  --green:#285c4d; --gold:#a8751f;
+  --head:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
+  --body:"Alegreya","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 1.125rem/1.5 var(--body);min-height:100vh;
+  background:radial-gradient(ellipse at 15% 0,#f5ebd2 0,transparent 55%),radial-gradient(ellipse at 100% 100%,#d3bf92 0,transparent 50%),var(--page);background-attachment:fixed}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.2rem)}
+h1:focus{outline:none}
+h2{font-size:1.65rem;color:var(--rubric)}
+h3{font-size:1.35rem}
+p{margin:.5em 0;max-width:62ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+.soft{color:var(--ink-soft)}
+.small{font-size:1rem}
+
+.btn{background:var(--rubric);color:#fbf3df;border:0;border-radius:3px;padding:.6em 1.2em;font-weight:700;min-height:48px;box-shadow:0 3px 0 var(--rubric-deep);transition:transform .1s,box-shadow .1s,background .15s}
+.btn:hover:not(:disabled){background:#a22c1e}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.btn:disabled{background:#b7a57e;color:#5d4d33;box-shadow:none}
+.btn.plain{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.plain:hover:not(:disabled){background:rgba(42,28,18,.09)}
+.btn.plain:disabled{color:#806c4a;box-shadow:inset 0 0 0 2px #b7a57e}
+.btn.sm{min-height:44px;padding:.35em .85em}
+.link{background:none;border:0;padding:.4em 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.term{background:none;border:0;padding:0;border-bottom:2px dotted var(--green);line-height:1.2;color:inherit;font-weight:inherit}
+.term:hover{color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+
+/* top */
+.top{display:flex;align-items:center;gap:1rem;max-width:1160px;margin:auto;padding:.8rem 1.25rem .4rem}
+.brand{min-height:44px;font:400 1.45rem/1 var(--head);background:none;border:0;padding:.4em 0;color:var(--rubric);white-space:nowrap}
+.chapters{list-style:none;display:flex;margin:0 0 0 auto;padding:0;gap:.15rem}
+.chapters button{background:none;border:0;border-bottom:3px solid var(--rule);padding:.3em .55em;min-height:44px;color:var(--ink-soft);font-size:1rem}
+.chapters button.done{border-color:var(--green);color:var(--ink)}
+.chapters button.now{border-color:var(--rubric);color:var(--rubric);font-weight:700}
+.chapters button:hover:not(:disabled){background:rgba(42,28,18,.07)}
+.chapcount{display:none;margin-left:auto}
+
+main{max-width:1160px;margin:auto;padding:1rem 1.25rem 7.5rem}
+.build{display:grid;grid-template-columns:270px minmax(0,1fr);gap:3rem;align-items:start}
+.journal{position:sticky;top:1rem;text-align:center}
+.crest{width:100%;max-width:215px;height:auto;display:block;margin:auto}
+.story{font:italic 400 1.3rem/1.45 var(--head);margin:.4rem auto 0}
+.blank{display:inline-block;min-width:4.2em;border-bottom:2px solid var(--rule);height:.95em}
+.story b{font-weight:400;color:var(--rubric)}
+.vit{display:flex;justify-content:center;gap:1.3rem;margin-top:.7rem;font-size:1rem}
+.vit strong{display:block;font:400 1.7rem/1 var(--head)}
+.lede{font-size:1.25rem;margin:.5rem 0 1rem}
+.why{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.65rem 0;margin:1rem 0 1.4rem;max-width:64ch}
+.why b{color:var(--rubric)}
+
+/* choices */
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:.9rem}
+.choices.two{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.choice{position:relative;text-align:left;background:var(--page-lit);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.3rem;transition:transform .15s,box-shadow .15s}
+.choice:hover{transform:translateY(-3px);box-shadow:0 8px 16px -9px rgba(60,35,10,.6)}
+.choice[aria-pressed=true]{border-color:var(--rubric);box-shadow:inset 0 0 0 2px var(--rubric);background:#fbf4e2}
+.choice .nm{font:400 1.45rem/1.1 var(--head);display:flex;align-items:center;gap:.5rem;padding-right:2.4rem}
+.choice .nm svg{width:34px;height:34px;flex:none}
+.choice .fit{color:var(--green);font-weight:700;font-size:1rem}
+.seal{position:absolute;right:.7rem;top:.7rem;width:36px;height:36px}
+.seal.new{animation:stamp .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-35deg);opacity:0}}
+.detail{margin-top:1.4rem;padding:1.1rem 1.3rem;background:var(--page-lit);border-radius:4px;border-top:4px solid var(--green)}
+.detail ul{padding-left:1.2rem;margin:.5rem 0}
+.detail li{margin:.35rem 0;max-width:62ch}
+.block{margin-top:2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.chip{background:transparent;border:1px solid var(--ink-soft);border-radius:3px;padding:.35em .8em;min-height:44px;text-align:left}
+.chip:hover:not(:disabled){background:rgba(42,28,18,.08)}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fdf6e4}
+.chip:disabled{border-style:dashed;color:#6e5a3e;border-color:var(--rule)}
+.locked{columns:2 240px;column-gap:2rem;list-style:none;padding:0;margin:.7rem 0;color:var(--ink-soft)}
+.locked li{break-inside:avoid;padding:.35rem 0;border-bottom:1px solid var(--rule)}
+.locked b{color:var(--ink);font:400 1.2rem var(--head)}
+
+/* scores */
+.scores{display:grid;gap:.5rem;margin:1rem 0}
+.score{display:grid;grid-template-columns:9rem 1fr auto auto;gap:1rem;align-items:center;text-align:left;background:var(--page-lit);border:1px solid var(--rule);border-radius:4px;padding:.55rem 1rem;min-height:60px}
+.score:hover{background:#fbf4e2}
+.score[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--green)}
+.score .nm{font:400 1.35rem var(--head)}
+.score .bonus{color:var(--green);font-size:1rem}
+.score .mod{font:400 2rem/1 var(--head);min-width:2.2ch;text-align:right;color:var(--rubric)}
+.odds{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin:1rem 0}
+.odds strong{display:block;font:400 2.3rem/1 var(--head);color:var(--rubric)}
+.bg2{display:flex;flex-wrap:wrap;gap:1rem;margin:.6rem 0}
+label{display:block}
+input[type=text],input[type=number],select,textarea{background:var(--page-lit);border:1px solid var(--ink-soft);border-radius:3px;padding:.5em .7em;min-height:48px;max-width:100%}
+textarea{font:inherit;width:100%;min-height:5rem}
+.field{margin:1.2rem 0;max-width:34rem}
+.field>label{font:400 1.35rem var(--head);margin-bottom:.3rem}
+.field input[type=text]{width:100%}
+
+/* bottom nav */
+.foot{position:fixed;left:0;right:0;bottom:0;background:#e3d3ab;border-top:1px solid var(--rule);z-index:5}
+.foot>div{max-width:1160px;margin:auto;padding:.7rem 1.25rem;display:flex;gap:1rem;align-items:center;justify-content:space-between}
+.foot .hint{margin-left:auto;text-align:right}
+
+/* home and bridge */
+.home{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:3rem;align-items:center;padding:1.5rem 0 2rem}
+.home h1{font-size:clamp(2.8rem,8vw,5.2rem);line-height:.98}
+.home .crest{max-width:300px}
+.saved{border-top:1px solid var(--rule);padding-top:1.3rem}
+.saved ul{list-style:none;padding:0;margin:.5rem 0}
+.saved li{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;border-bottom:1px solid var(--rule);padding:.4rem 0}
+.saved li span{margin-right:auto}
+.scene{width:100%;height:auto;display:block;border-radius:4px;margin:1rem 0}
+.bridge{max-width:820px;margin:auto}
+.dropcap::first-letter{font:400 3.7rem/.8 var(--head);float:left;color:var(--rubric);padding:.09em .1em 0 0}
+.rollbox{display:flex;gap:1.5rem;align-items:center;margin:1.2rem 0;min-height:130px}
+.d20{width:112px;height:112px;flex:none}
+.d20 text{font:400 34px var(--head);fill:#fbf3df;text-anchor:middle}
+.d20.spin{animation:tumble .65s cubic-bezier(.2,.7,.3,1)}
+.d20.crit polygon.o{fill:var(--gold)}
+@keyframes tumble{from{transform:rotate(-540deg) scale(.6)}}
+.sum{font:400 1.7rem/1.2 var(--head)}
+
+/* sheet */
+.sheethead{display:flex;gap:1.5rem;align-items:center;margin-bottom:1rem}
+.sheethead .crest{width:120px;margin:0;flex:none}
+.actions{margin:1rem 0 1.5rem}
+.vitals{display:grid;grid-template-columns:1.9fr repeat(3,1fr);gap:1rem;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:1rem 0;align-items:start}
+.vitals .v strong{display:block;font:400 2.5rem/1 var(--head)}
+.hpbar{height:14px;background:#cbb98d;border-radius:2px;overflow:hidden;margin:.45rem 0;max-width:320px}
+.hpbar i{display:block;height:100%;background:var(--rubric);transition:width .3s}
+.hpctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.hpctl input{width:4.8rem}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:2.5rem;margin-top:1.5rem}
+.sec{margin-bottom:2rem}
+.sec h2{border-bottom:1px solid var(--rule);padding-bottom:.25rem;margin-bottom:.5rem}
+.abil{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin:1.3rem 0 0;text-align:center}
+.abil>div{background:var(--page-lit);border-radius:4px;padding:.55rem .2rem}
+.abil strong{display:block;font:400 2rem/1.05 var(--head);color:var(--rubric)}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-weight:400;color:var(--ink-soft);font-size:1rem}
+td,th{padding:.4rem .6rem .4rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.power{border-bottom:1px solid var(--rule);padding:.6rem 0}
+.power .hd{display:flex;gap:.3rem .8rem;align-items:center;flex-wrap:wrap}
+.power .hd h3{margin-right:auto}
+.power p{margin:.2rem 0}
+.pip{width:44px;height:44px;border:0;background:none;padding:9px}
+.pip i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid var(--rubric);background:var(--rubric)}
+.pip[aria-pressed=true] i{background:transparent}
+.skills{list-style:none;padding:0;margin:0}
+.skills li{display:flex;justify-content:space-between;padding:.15rem 0}
+.skills li.p{font-weight:700}
+.skills li.p span:first-child::before{content:"◆ ";color:var(--green)}
+.turn dt{font:400 1.3rem var(--head)}
+.turn dd{margin:0 0 .7rem;max-width:62ch}
+
+/* fight */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1rem 0}
+.arena .foe{text-align:right}.arena .foe .hpbar{margin-left:auto}
+.arena .hpbar{max-width:none}
+.gruk{width:100%;max-width:150px}
+.coach{background:var(--green);color:#fbf4e2;border-radius:4px;padding:.8rem 1.1rem;margin:1rem 0}
+.log{list-style:none;padding:0;margin:1rem 0}
+.log li{padding:.45rem 0;border-bottom:1px solid var(--rule)}
+.log li.big{font:400 1.4rem/1.25 var(--head);color:var(--rubric)}
+.log li:not(:first-child){color:var(--ink-soft)}
+
+.tabs{display:flex;gap:.3rem;border-bottom:3px solid var(--rubric);margin-top:1.4rem}
+.tabs button{flex:1;max-width:17rem;background:transparent;border:1px solid var(--rule);border-bottom:0;border-radius:4px 4px 0 0;font:400 1.35rem var(--head);min-height:52px}
+.tabs button:hover{background:rgba(42,28,18,.07)}
+.tabs button[aria-selected=true]{background:var(--rubric);border-color:var(--rubric);color:#fbf3df}
+.dicebar{display:flex;flex-wrap:wrap;gap:.7rem 2rem;margin-top:1rem}
+.dicebar>div{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.atk{display:flex;gap:1rem;align-items:center;border-bottom:1px solid var(--rule);padding:.7rem 0}
+.atk>div{flex:1}.atk p{margin:.15rem 0}
+.rolls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 1.5rem;margin:.4rem 0 1.2rem}
+.rollrow{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:none;border:0;border-bottom:1px solid var(--rule);min-height:44px;padding:.2rem .3rem;text-align:left}
+button.rollrow:hover{background:var(--page-lit)}
+.rollrow b{font:400 1.4rem var(--head);color:var(--rubric)}
+.rollrow.p span::before{content:"◆ ";color:var(--green)}
+.pips{display:inline-flex}
+.clsg{margin-top:1.8rem}.clsg .choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.clsg .choice .nm svg{width:46px;height:46px}.clsg h2{margin-bottom:.6rem}
+h4{font:700 1.05rem var(--body);margin:.8rem 0 0}
+.swapped{color:var(--green);font-weight:700;margin:0}.swapped:empty{display:none}
+.opt{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.45rem 0 .45rem .8rem;border-left:3px solid var(--rule);margin:.35rem 0}
+.lit{background:#f3dba0;box-shadow:0 0 0 .5rem #f3dba0;border-radius:2px}
+.slots{display:flex;flex-wrap:wrap;gap:.2rem 1.8rem}.slots>div{display:flex;align-items:center;gap:.4rem}
+.when{margin-top:1.1rem;color:var(--green)}
+.clsg .duo{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.jump{display:none}#pred{scroll-margin:1rem}
+.pre{display:grid;grid-template-columns:130px minmax(0,1fr);gap:1.5rem;align-items:start}.pre p{margin:.5rem 0}
+.forms{margin:.3rem 0;padding-left:1.1rem}
+#tray{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:#fbf3df}
+#tray>div{max-width:1160px;margin:auto;padding:.7rem 1.25rem;display:flex;gap:1rem;align-items:center}
+#tray .d20{width:76px;height:76px}
+#tray .msg{flex:1}#tray p{margin:.1rem 0}
+#tray .sum{font-size:1.55rem}
+#tray .btn.plain{color:#fbf3df;box-shadow:inset 0 0 0 2px #fbf3df}
+#tray .row{justify-content:flex-end;gap:.5rem;max-width:34rem}
+dialog{border:0;border-radius:4px;background:var(--page-lit);color:var(--ink);max-width:min(30rem,calc(100vw - 2rem));padding:1.4rem 1.5rem;box-shadow:0 20px 50px rgba(30,15,5,.5)}
+dialog::backdrop{background:rgba(35,20,10,.45)}
+.legal{max-width:1160px;margin:0 auto;padding:0 1.25rem 7rem;font-size:.95rem;color:var(--ink-soft)}
+.legal p{max-width:85ch}
+.print-only{display:none}
+
+/* numbers use the body font: the headline font draws 1 like I and 0 like o */
+body{font-variant-numeric:lining-nums}
+.vit strong,.score .num,.score .mod,.odds strong,.d20 text,.sum,.vitals .v strong,.rollrow b,.log li.big{font-family:var(--body);font-weight:500;font-variant-numeric:lining-nums}
+.notebox{border:1px solid #777;min-height:7rem;padding:.4rem .6rem;white-space:pre-wrap;break-inside:avoid}
+@media(max-width:860px){
+  .build{display:block}
+  .journal{position:static;display:grid;grid-template-columns:76px 1fr;gap:0 1rem;text-align:left;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:.8rem;margin-bottom:1.3rem}
+  .journal .crest{grid-row:1/3}
+  .story{font-size:1.1rem;margin:0}
+  .vit{justify-content:flex-start;margin-top:.3rem}.vit strong{display:inline;font-size:1.25rem;margin-right:.25rem}
+  .chapters{display:none}.chapcount{display:block}
+  .home{grid-template-columns:1fr;gap:1rem;padding-top:.5rem}
+  .home .crest{max-width:170px;grid-row:1;margin:0}
+  .cols{grid-template-columns:1fr;gap:0}
+  .vitals{grid-template-columns:repeat(3,1fr)}.vitals .hp{grid-column:1/-1}
+  .vitals .v strong{font-size:2rem}
+}
+@media(max-width:560px){
+  main{padding-left:1rem;padding-right:1rem}
+  .choices{grid-template-columns:1fr}
+  .score{grid-template-columns:1fr auto auto;gap:.1rem .8rem}
+  .score .what{grid-column:1;grid-row:2}
+  .score .num,.score .mod{grid-row:1/3}
+  .abil{grid-template-columns:repeat(3,1fr)}
+  .foot>div{padding:.6rem 1rem}.foot .hint{display:none}
+  .sheethead{gap:1rem}.sheethead .crest{width:84px}
+  .rollbox{gap:1rem}.d20{width:92px;height:92px}
+  #tray>div{flex-wrap:wrap;padding:.6rem 1rem}#tray .d20{width:60px;height:60px}#tray .row{width:100%;max-width:none}#tray>div{max-height:60vh;overflow:auto}
+  main:has(.sheethead){display:flex;flex-direction:column}main:has(.sheethead)>*{width:100%}main>.actions{order:9;margin:0;padding-top:1rem;border-top:1px solid var(--rule);scroll-margin:1rem}.jump{display:block}.sheethead{margin-bottom:.3rem}
+  .pre{grid-template-columns:1fr}.pre>div:first-child{display:none}
+  .arena{gap:1rem;align-items:end;margin:.5rem 0}.gruk{max-width:84px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.28}
+  .top,.foot,.actions,.legal,.hpctl,.hpbar,.no-print,#tray{display:none!important}
+  .print-only{display:block}
+  main{padding:0;max-width:none}
+  .sheethead{margin-bottom:.4rem}.sheethead .crest{width:58px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheethead p{margin:.1rem 0}
+  .vitals{grid-template-columns:1.6fr repeat(3,1fr);padding:.4rem 0}.vitals .hp{grid-column:auto}.vitals .v strong{font-size:20pt}
+  .panel[hidden]{display:block!important}#p-more{break-before:page}
+  .cols{display:block;columns:2;column-gap:1.6rem;margin-top:.7rem}
+  .rolls{grid-template-columns:1fr 1fr;gap:0 1rem;margin:.2rem 0 .6rem;break-inside:avoid}.rollrow{min-height:0;padding:.05rem 0}.rollrow b{font-size:11pt;color:#000}
+  .pip{width:18px;height:18px;padding:2px}.pip i{width:13px;height:13px;background:none!important;border-color:#000}
+  .power,.atk,.opt,tr{break-inside:avoid}.atk{padding:.15rem 0 .2rem}.power{padding:.25rem 0}.opt{padding:.1rem 0 .1rem .6rem;margin:.2rem 0}
+  .lit{background:none;box-shadow:none}.sec{margin-bottom:.7rem}.sec p{margin:.2rem 0}.when{margin-top:.5rem}
+  h2,h3,.when,.sec>h2+p{break-after:avoid}.lede{font-size:11pt;margin:.3rem 0}
+  .soft{color:#333}.small,th{font-size:9.5pt}.term{border:0}h1{font-size:22pt}h2{font-size:14pt;color:#000}h3{font-size:12pt}
+}</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="main"></main>
+<footer class="legal" id="legal"><p>A fan-made test build, not affiliated with or endorsed by Wizards of the Coast. This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</p></footer>
+<div id="foot"></div>
+<div id="tray" aria-live="polite" hidden></div>
+<dialog id="dlg" aria-labelledby="dlgh"><h2 id="dlgh"></h2><p id="dlgp"></p><textarea id="dlgt" readonly aria-label="Text to copy" hidden></textarea><form method="dialog" class="row"><button class="btn sm" id="dlgy" value="yes" hidden></button><button class="btn sm" id="dlgn">Got it</button></form></dialog>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ---------- Rules data ---------- */
+const AB=[
+ ["str","Strength","Lifting, shoving, swinging heavy weapons"],
+ ["dex","Dexterity","Dodging, sneaking, aiming, quick hands"],
+ ["con","Constitution","Toughness. More of it means more hit points"],
+ ["int","Intelligence","Memory, puzzles and book learning"],
+ ["wis","Wisdom","Noticing things and reading people"],
+ ["cha","Charisma","Charm, bluffing and force of personality"]];
+const ABN=Object.fromEntries(AB.map(a=>[a[0],a[1]]));
+const SK={Acrobatics:["dex","balance and tumbling"],"Animal Handling":["wis","calming a beast"],Arcana:["int","magic lore"],Athletics:["str","climb, jump, shove"],Deception:["cha","lying well"],History:["int","past events"],Insight:["wis","spotting lies"],Intimidation:["cha","being scary"],Investigation:["int","finding clues"],Medicine:["wis","treating wounds"],Nature:["int","plants and beasts"],Perception:["wis","noticing things"],Performance:["cha","putting on a show"],Persuasion:["cha","winning people over"],Religion:["int","gods and rites"],"Sleight of Hand":["dex","pickpocketing"],Stealth:["dex","staying hidden"],Survival:["wis","tracking, foraging"]};
+const FSK=["Acrobatics","Animal Handling","Athletics","History","Insight","Intimidation","Perception","Persuasion","Survival"];
+const PREF=["Perception","Athletics","Insight","Survival","Acrobatics","Intimidation","Persuasion","Stealth","Investigation"];
+const TERMS={
+ d20:["The d20","A twenty-sided die. When you try something risky, you roll it, add a bonus, and hope for a high number."],
+ mod:["Modifier","The small number you add to a d20 roll. A score of 10 gives +0, and every 2 points above that gives another +1."],
+ ac:["Armor Class (AC)","How hard you are to hit. An enemy's attack roll has to match or beat this number."],
+ hp:["Hit points (HP)","How much punishment you can take. At 0 you fall unconscious and need your friends to help you."],
+ init:["Initiative","A roll at the start of a fight that decides who goes first."],
+ speed:["Speed","How far you can move on your turn, in feet. Most battle maps use 5 feet per square."],
+ prof:["Proficiency bonus","An extra +2 you add to anything you're trained in, like your weapons and chosen skills."],
+ save:["Saving throw","A roll to resist something bad, like dodging a fireball or fighting off poison."],
+ adv:["Advantage","Roll two d20s and keep the higher one. Disadvantage is the reverse: keep the lower one."],
+ dc:["Difficulty Class (DC)","The number your roll has to reach. The DM picks it. 10 is easy, 15 is medium and 20 is hard."],
+ bonus:["Bonus action","A quick extra thing on your turn. You only get one if something you have says it uses a bonus action."],
+ crit:["Critical hit","A spectacular hit. You roll twice as many damage dice. It normally takes a 20 on the die."],
+ short:["Short rest","At least an hour of catching your breath. You can spend Hit Dice to heal."],
+ long:["Long rest","About eight hours of sleep and quiet. It restores hit points and most abilities."],
+ sub:["Subclass","A specialty within your class, gained at level 3. Yours is "],
+ dm:["Dungeon Master (DM)","The person who describes the world, plays the monsters and decides what happens next."],
+ reaction:["Reaction","One quick response you can make when something triggers it, even when it isn't your turn."],
+ mastery:["Weapon mastery","A special trick each weapon can do in trained hands."],
+ slot:["Spell slots","Fuel for your big spells. Casting one uses up a slot, and sleeping gets them all back. You can only use one slot each turn."],
+ cantrip:["Cantrips","Small spells you know by heart. They never run out."],
+ conc:["Concentration","You have to keep your mind on this spell. You can only do that with one spell at a time, and getting hurt can break it: make a Constitution save to hold on."],
+ book:["Spellbook","Every spell you've copied down. Each morning you choose which ones to have ready."],
+ exp:["Expertise","You're exceptional at this. Add your +2 proficiency bonus twice."],
+ pp:["Passive Perception","How much you notice without trying. The DM uses it to decide whether you spot hidden things."]};
+const T=(k,t)=>`<button class="term" data-act="term" data-v="${k}">${t}</button>`;
+/* words in {braces} become tappable explanations */
+const fx=t=>t.replace(/\{(bonus|adv|reaction|short|crit|sub)\}/g,(_,k)=>T(k,{bonus:"Bonus action",adv:"advantage",reaction:"Reaction",short:"short rest",crit:"critical hits",sub:"subclass"}[k]));
+const FORMS=`<details><summary>Your animal forms</summary><ul class="forms"><li><b>Wolf:</b> armor 12, speed 40. Bite: d20 + 4 to hit, then 1d6 + 2. Anyone your size or smaller falls over. You have advantage when a friend is next to your target.</li><li><b>Riding horse:</b> armor 11, speed 60. Kick: d20 + 5 to hit, then 1d8 + 3. Can carry a friend.</li><li><b>Rat:</b> armor 10, speed 20, climb 20. Sees 30 feet in the dark and slips away without being hit. Great for spying.</li><li><b>Spider:</b> armor 12, speed 20. Walks on walls and ceilings. Bite: d20 + 4 to hit, then 1 damage plus 1d4 poison.</li></ul></details>`;
+/* classes: line = what they do, kits = the ways to build one */
+const CLS={
+ fighter:{n:"Fighter",line:"Master of weapons and armor. Tough, simple and always useful.",diff:"Easy to play",kits:["heavy","swift"]},
+ barbarian:{n:"Barbarian",line:"Get angry. Get an enormous axe. Solve problems.",diff:"Easy to play",kits:["barbarian"]},
+ rogue:{n:"Rogue",line:"Sneak in, strike once, and make it count.",diff:"Easy to play",kits:["rogue"]},
+ monk:{n:"Monk",line:"Fast fists, faster feet, and nobody can pin you down.",diff:"Medium",kits:["monk"]},
+ paladin:{n:"Paladin",line:"A holy knight who hits hard and heals by touch.",diff:"Medium",kits:["paladin"]},
+ ranger:{n:"Ranger",line:"A hunter with a longbow and a little nature magic.",diff:"Medium",kits:["ranger"]},
+ cleric:{n:"Cleric",line:"Heal your friends and call down holy light.",diff:"Medium",kits:["cleric"]},
+ bard:{n:"Bard",line:"Charm, insults and music that is actually magic.",diff:"Medium",kits:["bard"]},
+ sorcerer:{n:"Sorcerer",line:"Dragon blood in your veins, fire at your fingertips.",diff:"Medium",kits:["sorcerer"]},
+ warlock:{n:"Warlock",line:"You made a deal with something. It gave you power.",diff:"Medium",kits:["warlock"]},
+ wizard:{n:"Wizard",line:"The biggest spellbook in the room, and you've read it.",diff:"More to keep track of",kits:["wizard"]},
+ druid:{n:"Druid",line:"Speak for the wild, and sometimes turn into it.",diff:"More to keep track of",kits:["druid"]}};
+const CLSG=[["Weapons first",["fighter","barbarian","rogue","monk"]],["Weapons and magic",["paladin","ranger","cleric","bard"]],["Magic first",["sorcerer","warlock","wizard","druid"]]];
+/* weapons: dice, damage type, ability (fin = better of Strength and Dexterity), extra note, needs = score of 13 to use well */
+const WPN={
+ Greatsword:{d:[2,6],ty:"slashing",ab:"str",needs:"str"},Greataxe:{d:[1,12],ty:"slashing",ab:"str",needs:"str"},Flail:{d:[1,8],ty:"bludgeoning",ab:"str"},
+ Javelin:{d:[1,6],ty:"piercing",ab:"str",x:"Throw it up to 30 feet, or 120 with disadvantage."},Handaxe:{d:[1,6],ty:"slashing",ab:"str",x:"Throw it up to 20 feet, or 60 with disadvantage."},
+ Shortsword:{d:[1,6],ty:"piercing",ab:"fin"},Scimitar:{d:[1,6],ty:"slashing",ab:"fin"},Dagger:{d:[1,4],ty:"piercing",ab:"fin",x:"Throw it up to 20 feet, or 60 with disadvantage."},
+ Longsword:{d:[1,8],ty:"slashing",ab:"str"},Mace:{d:[1,6],ty:"bludgeoning",ab:"str"},Sickle:{d:[1,4],ty:"slashing",ab:"str"},Spear:{d:[1,6],ty:"piercing",ab:"str",x:"Throw it up to 20 feet, or 60 with disadvantage."},Quarterstaff:{d:[1,6],ty:"bludgeoning",ab:"str"},
+ Longbow:{d:[1,8],ty:"piercing",ab:"dex",ranged:1,needs:"dex",x:"Range 150 feet, or 600 with disadvantage."},Shortbow:{d:[1,6],ty:"piercing",ab:"dex",ranged:1,x:"Range 80 feet, or 320 with disadvantage."},
+ "Unarmed strike":{d:[1,6],ty:"bludgeoning",ab:"str",x:"After your action, throw one more of these as a bonus action. It's free."}};
+const MAST={Graze:a=>`Even a miss deals ${Math.max(0,a.mod)} damage.`,Sap:()=>"A hit gives the target disadvantage on its next attack.",Slow:()=>"A hit slows the target by 10 feet.",Vex:()=>"A damaging hit gives you advantage on your next attack against that target.",Nick:()=>"After the shortsword, strike with this too as part of the same action.",Cleave:()=>"Once a turn, a hit lets you attack a second enemy standing beside the first. That one deals only the dice."};
+/* spells: level, when (a action, b bonus action, r reaction, o best outside a fight), range, words, dice.
+   Saved codes store a spell by its place in this list, so only ever add to the end. */
+const MAGIC={
+ "Acid Splash":[0,"a","60 feet","A bubble of acid bursts over anyone standing close together.",{k:"save",sv:"dex",d:[1,6],ty:"acid"}],
+ "Chill Touch":[0,"a","Touch","The grip of the grave. The target can't heal until the end of your next turn.",{k:"atk",d:[1,10],ty:"necrotic"}],
+ "Dancing Lights":[0,"a","120 feet","Up to four floating lights that drift where you send them.",{conc:1}],
+ "Druidcraft":[0,"a","30 feet","Tiny nature magic. Bloom a flower, light a candle, sense tomorrow's weather."],
+ "Eldritch Blast":[0,"a","120 feet","A crackling beam of raw force.",{k:"atk",d:[1,10],ty:"force"}],
+ "Fire Bolt":[0,"a","120 feet","Throw a bolt of fire. Loose, burnable things catch light.",{k:"atk",d:[1,10],ty:"fire"}],
+ "Guidance":[0,"a","Touch","Touch a friend and name a skill. They add 1d4 when they use it.",{conc:1}],
+ "Light":[0,"a","Touch","Make an object glow like a torch for an hour."],
+ "Mage Hand":[0,"a","30 feet","A floating hand that fetches, opens and pokes things for you."],
+ "Mending":[0,"o","Touch","Repair a broken chain, a torn cloak or a cracked bottle. Takes a minute."],
+ "Minor Illusion":[0,"a","30 feet","Create a sound, or an image up to the size of a crate."],
+ "Poison Spray":[0,"a","30 feet","A puff of toxic mist.",{k:"atk",d:[1,12],ty:"poison"}],
+ "Prestidigitation":[0,"a","10 feet","Party tricks. Clean, warm, flavor or light something small."],
+ "Produce Flame":[0,"b","60 feet","Hold a flame that lights your way. On your action, throw it.",{k:"atk",d:[1,8],ty:"fire"}],
+ "Ray of Frost":[0,"a","60 feet","A freezing beam. The target is 10 feet slower until your next turn.",{k:"atk",d:[1,8],ty:"cold"}],
+ "Resistance":[0,"a","Touch","Touch a friend and name a damage type. Once a turn they take 1d4 less of it.",{conc:1}],
+ "Sacred Flame":[0,"a","60 feet","Holy fire falls on an enemy. Cover doesn't help them.",{k:"save",sv:"dex",d:[1,8],ty:"radiant"}],
+ "Shocking Grasp":[0,"a","Touch","Zap someone. They can't hit you as you walk away.",{k:"atk",d:[1,8],ty:"lightning"}],
+ "Sorcerous Burst":[0,"a","120 feet","Pick the element each time. Each 8 you roll adds another d8, up to your Charisma bonus.",{k:"atk",d:[1,8],ty:"elemental"}],
+ "Spare the Dying":[0,"a","15 feet","Stop a dying friend from slipping away."],
+ "Starry Wisp":[0,"a","60 feet","Fling a mote of starlight. The target glows and can't hide by being invisible.",{k:"atk",d:[1,8],ty:"radiant"}],
+ "Thaumaturgy":[0,"a","30 feet","Booming voice, shaking ground, slamming doors."],
+ "Vicious Mockery":[0,"a","60 feet","An insult so good it hurts. The target also has disadvantage on its next attack.",{k:"save",sv:"wis",d:[1,6],ty:"psychic",dis:1}],
+ "Bless":[1,"a","30 feet","Three friends add 1d4 to their attacks and saving throws.",{conc:1}],
+ "Charm Person":[1,"a","30 feet","One person sees you as a friend for an hour, unless you hurt them.",{k:"eff",sv:"wis"}],
+ "Command":[1,"a","60 feet","One word they must obey next turn: approach, drop, flee, grovel or halt.",{k:"eff",sv:"wis"}],
+ "Cure Wounds":[1,"a","Touch","Heal someone by touch.",{k:"heal",d:[2,8],up:2}],
+ "Detect Magic":[1,"o","Self","Sense magic within 30 feet for 10 minutes.",{conc:1}],
+ "Disguise Self":[1,"o","Self","Look like someone else for an hour. It won't survive a hug."],
+ "Divine Favor":[1,"b","Self","For a minute, your weapon hits deal 1d4 extra radiant damage."],
+ "Divine Smite":[1,"b","Self","Right after you hit in melee, burn the target with holy light. Undead and fiends take 1d8 more.",{k:"auto",d:[2,8],ty:"radiant",up:1}],
+ "Ensnaring Strike":[1,"b","Self","Right after you hit, vines grab the target and deal 1d6 damage each turn they hold.",{k:"eff",sv:"str",conc:1}],
+ "Entangle":[1,"a","90 feet","Grasping plants fill a 20-foot square and hold whoever they catch.",{k:"eff",sv:"str",conc:1}],
+ "Faerie Fire":[1,"a","60 feet","Everyone caught in a 20-foot cube glows, and attacks against them have advantage.",{k:"eff",sv:"dex",conc:1}],
+ "False Life":[1,"a","Self","Wrap yourself in borrowed vitality: temporary hit points.",{k:"thp",d:[2,4],plus:4}],
+ "Feather Fall":[1,"r","60 feet","When someone falls, up to five of you drift down safely instead."],
+ "Fog Cloud":[1,"a","120 feet","A thick bank of fog, 20 feet in every direction. Nobody can see through it.",{conc:1}],
+ "Goodberry":[1,"o","Self","Ten magic berries. Each heals 1 hit point and counts as a day's food."],
+ "Healing Word":[1,"b","60 feet","Heal a friend from across the room, and still use your action.",{k:"heal",d:[2,4],up:2}],
+ "Heroism":[1,"a","Touch","A friend can't be frightened, and gains a few temporary hit points every turn.",{conc:1}],
+ "Longstrider":[1,"o","Touch","Someone moves 10 feet faster for an hour."],
+ "Mage Armor":[1,"o","Touch","Invisible armor for 8 hours. Cast it before trouble starts.",{on:"mage"}],
+ "Protection from Evil and Good":[1,"a","Touch","Fiends, undead and other strange creatures have disadvantage when attacking one person.",{conc:1}],
+ "Sanctuary":[1,"b","30 feet","Enemies must pass a Wisdom save before they can attack the person you protect. Ends if that person attacks."],
+ "Shield":[1,"r","Self","When you're hit, add 5 to your Armor Class until your next turn. That includes the hit that just landed."],
+ "Shield of Faith":[1,"b","60 feet","+2 Armor Class for one person, for up to 10 minutes.",{conc:1}],
+ "Sleep":[1,"a","60 feet","A small group gets drowsy. If they fail a second save, they're out cold until hurt or shaken.",{k:"eff",sv:"wis",conc:1}],
+ "Speak with Animals":[1,"o","Self","Chat with beasts for 10 minutes. They're surprisingly gossipy."],
+ "Burning Hands":[1,"a","15-foot cone","A sheet of flame from your fingertips.",{k:"save",sv:"dex",d:[3,6],ty:"fire",half:1,up:1}],
+ "Chromatic Orb":[1,"a","90 feet","Hurl an orb of any element. If two dice match, it leaps to another enemy.",{k:"atk",d:[3,8],ty:"elemental",up:1}],
+ "Dissonant Whispers":[1,"a","60 feet","Whisper something terrible. If it works, they run from you too.",{k:"save",sv:"wis",d:[3,6],ty:"psychic",half:1,up:1}],
+ "Guiding Bolt":[1,"a","120 feet","A streak of light. The next attack on the target has advantage.",{k:"atk",d:[4,6],ty:"radiant",up:1,vex:1}],
+ "Hellish Rebuke":[1,"r","60 feet","Someone hurt you? Set them on fire.",{k:"save",sv:"dex",d:[2,10],ty:"fire",half:1,up:1}],
+ "Hex":[1,"b","90 feet","Curse a target. Every attack you land on them deals 1d6 extra. Move it when they drop.",{conc:1}],
+ "Hunter's Mark":[1,"b","90 feet","Mark your prey. Every attack you land on it deals 1d6 extra. Move it when they drop.",{conc:1}],
+ "Inflict Wounds":[1,"a","Touch","A touch that withers.",{k:"save",sv:"con",d:[2,10],ty:"necrotic",half:1,up:1}],
+ "Magic Missile":[1,"a","120 feet","Three glowing darts that never miss. Split them up or aim them all at one enemy.",{k:"auto",d:[3,4],plus:3,ty:"force",up:1,each:1}],
+ "Ray of Sickness":[1,"a","60 feet","A sickly green ray. The target is poisoned until the end of your next turn.",{k:"atk",d:[2,8],ty:"poison",up:1}],
+ "Searing Smite":[1,"b","Self","Right after you hit in melee, set the target alight. It burns for the same again each turn until it passes a Constitution save.",{k:"auto",d:[1,6],ty:"fire",up:1}],
+ "Thunderwave":[1,"a","15-foot cube","A boom that throws everyone near you back 10 feet.",{k:"save",sv:"con",d:[2,8],ty:"thunder",half:1,up:1}],
+ "Aid":[2,"o","30 feet","Three people gain 5 extra hit points for 8 hours."],
+ "Alter Self":[2,"o","Self","Change your face, grow gills or grow claws, for up to an hour.",{conc:1}],
+ "Barkskin":[2,"b","Touch","Skin like oak. Someone's Armor Class becomes 17 if it was lower, for an hour."],
+ "Blur":[2,"a","Self","You go fuzzy. Attacks against you have disadvantage for a minute.",{conc:1}],
+ "Darkness":[2,"a","60 feet","A ball of darkness, 15 feet in every direction, that nobody can see through.",{conc:1}],
+ "Dragon's Breath":[2,"b","Touch","Someone can breathe a 15-foot cone of 3d6 damage as their action, for a minute. Dexterity save for half.",{conc:1}],
+ "Flaming Sphere":[2,"a","60 feet","A rolling ball of fire. Burns enemies that end their turn beside it. Steer it as a bonus action.",{k:"save",sv:"dex",d:[2,6],ty:"fire",half:1,up:1,conc:1}],
+ "Heat Metal":[2,"a","60 feet","Make their armor or weapon glow red hot. No save against the damage. Repeat it each turn as a bonus action.",{k:"auto",d:[2,8],ty:"fire",up:1,conc:1}],
+ "Hold Person":[2,"a","60 feet","Freeze one person on the spot. They get another try each turn.",{k:"eff",sv:"wis",conc:1}],
+ "Invisibility":[2,"a","Touch","Someone vanishes for up to an hour, or until they attack or cast a spell.",{conc:1}],
+ "Lesser Restoration":[2,"b","Touch","Cure someone who is poisoned, blinded, deafened or paralyzed."],
+ "Mirror Image":[2,"a","Self","Three copies of you appear and soak up hits."],
+ "Misty Step":[2,"b","Self","Vanish and reappear up to 30 feet away."],
+ "Moonbeam":[2,"a","120 feet","A pillar of moonlight. Move it on later turns.",{k:"save",sv:"con",d:[2,10],ty:"radiant",half:1,up:1,conc:1}],
+ "Pass without Trace":[2,"o","Self","Your whole group gets +10 to Stealth for up to an hour.",{conc:1}],
+ "Prayer of Healing":[2,"o","30 feet","Pray for 10 minutes. Up to five people heal and get the benefits of a short rest.",{k:"heal",d:[2,8],up:1,nomod:1}],
+ "Scorching Ray":[2,"a","120 feet","Three rays of fire. Each one needs its own attack roll.",{k:"atk",d:[2,6],ty:"fire",rays:3}],
+ "Shatter":[2,"a","60 feet","A painful ringing burst, 10 feet in every direction.",{k:"save",sv:"con",d:[3,8],ty:"thunder",half:1,up:1}],
+ "Silence":[2,"a","120 feet","No sound at all in a 20-foot bubble. Most spells can't be cast inside.",{conc:1}],
+ "Spike Growth":[2,"a","150 feet","Hidden thorns. Anyone crossing takes 2d4 damage for every 5 feet they move.",{conc:1}],
+ "Spiritual Weapon":[2,"b","60 feet","A floating weapon that fights beside you. Attack with it again each turn as a bonus action.",{k:"atk",d:[1,8],ty:"force",m:1,up:1,conc:1}],
+ "Suggestion":[2,"a","30 feet","Suggest something, and they'll go along with it for up to 8 hours.",{k:"eff",sv:"wis",conc:1}],
+ "Web":[2,"a","60 feet","Fill a 20-foot cube with sticky webbing that traps whoever fails the save.",{k:"eff",sv:"dex",conc:1}]};
+const ALLSK=Object.keys(SK);
+/* one entry per way to build a hero. tricks: k = tracked pool, n = uses, r = comes back on a short rest ("all" or "one"), opts = ways to spend it */
+const FTR={cls:"fighter",sub:"Champion",subd:"better critical hits and better athletics",hd:10,saves:["str","con"],cs:[2,FSK],bgs:["soldier"],crit:19,champ:1,masters:"weapon",
+ gets:["<b>Second Wind:</b> heal yourself in the middle of a fight.","<b>Action Surge:</b> once per rest, take a second action on your turn.","<b>Weapon mastery:</b> each weapon has a special trick.","<b>Champion:</b> your {sub}. You land {crit} twice as often as most people."],
+ tricks:[{k:"wind",t:"Second Wind",n:2,r:"one",d:"{bonus}. Heal 1d10 + 3.",roll:[1,10,()=>3],as:"heal",self:1},{k:"surge",t:"Action Surge",n:1,r:"all",d:"Take one extra action right now.",say:"Take one more action right now."}],
+ passive:[["Champion","Attacks crit on a 19 or 20. After a crit, move half your speed without enemies getting a free hit. You have advantage on Initiative and Athletics."],["Tactical Mind","Failed an ability check? Spend a Second Wind to add 1d10. If you still fail, you keep the Second Wind."]],
+ moves:["wind","surge"]};
+const KIT={
+ heavy:{...FTR,n:"Heavy hitter",pitch:"Plate up, wade in, swing a sword as tall as you are.",story:"a greatsword",ab:"str",prio:["str","con","dex"],mail:1,ac:()=>16,
+  scores:{str:15,dex:14,con:13,int:8,wis:10,cha:12},swing:"Swing greatsword",wp:[["Greatsword","Graze"],["Flail","Sap"],["Javelin","Slow"]],
+  gear:["Chain mail","Greatsword","Flail","8 javelins","Dungeoneer's Pack"],gp:4,styles:["defense","gwf"]},
+ swift:{...FTR,n:"Swift blade",pitch:"Two blades up close, a longbow when they run.",story:"twin blades",ab:"dex",prio:["dex","con","str"],ac:M=>12+M.dex,
+  scores:{str:12,dex:15,con:13,int:8,wis:14,cha:10},swing:"Strike with both blades",wp:[["Shortsword","Vex"],["Scimitar","Nick",{off:1}],["Longbow","Slow"]],actNote:"The shortsword and scimitar go together: attack with both in the same action.",
+  gear:["Studded leather armor","Shortsword","Scimitar","Longbow, quiver and 20 arrows","Dungeoneer's Pack"],gp:11,styles:["twf","archery","defense"]},
+ barbarian:{cls:"barbarian",sub:"Path of the Berserker",subd:"when you rage and throw caution away, you hit even harder",story:"a greataxe and a bad temper",ab:"str",prio:["str","con","dex"],hd:12,saves:["str","con"],bgs:["soldier"],
+  cs:[3,["Athletics","Perception","Intimidation","Survival","Animal Handling","Nature"]],ac:M=>10+M.dex+M.con,scores:{str:15,dex:13,con:14,int:10,wis:12,cha:8},swing:"Swing greataxe",
+  wp:[["Greataxe","Cleave"],["Handaxe","Vex"]],gear:["Greataxe","4 handaxes","Explorer's Pack"],gp:15,
+  gets:["<b>Rage:</b> hit harder and take half damage from weapons.","<b>Reckless Attack:</b> swing with {adv}, and let them swing back.","<b>Tough skin:</b> you don't need armor. Your toughness protects you.","<b>Berserker:</b> your {sub}. Rage plus recklessness means 2d6 extra damage."],
+  tricks:[{k:"rage",t:"Rage",n:3,r:"one",on:"rage",d:"{bonus}. Deal 2 extra damage with your weapons, take half damage from blades, clubs and arrows, and get advantage on Strength checks and saves. It keeps going while you attack each turn.",say:"You're raging. Keep attacking to keep it going."},
+   {t:"Reckless Attack",adv:"Go reckless",d:"Decide on your first attack of the turn. You get advantage, but enemies get advantage against you until your next turn. While raging, your first hit also deals 2d6 extra."}],
+  passive:[["Danger Sense","You have advantage on Dexterity saves. You just know when to duck."],["Primal Knowledge","While raging, you can use Strength for Acrobatics, Intimidation, Perception, Stealth and Survival."],["Unarmored Defense","Dexterity and Constitution both add to your armor. Already counted. Don't put on heavy armor, because you can't rage in it."]],
+  moves:["rage"],tip:"Start with Rage. It's a bonus action, so you can still swing your axe afterward."},
+ rogue:{cls:"rogue",sub:"Thief",subd:"quick hands, great climbing, and a knack for using objects mid-fight",story:"a hidden blade",ab:"dex",prio:["dex","con","int"],hd:8,saves:["dex","int"],bgs:["criminal","soldier"],
+  cs:[4,["Perception","Acrobatics","Investigation","Deception","Athletics","Insight","Intimidation","Persuasion","Sleight of Hand","Stealth"]],ex:[2,["Stealth","Sleight of Hand","Perception","Acrobatics"]],ac:M=>11+M.dex,scores:{str:12,dex:15,con:13,int:14,wis:10,cha:8},swing:"Strike with shortsword",
+  wp:[["Shortsword","Vex"],["Shortbow","Vex"],["Dagger"]],gear:["Leather armor","2 daggers","Shortsword","Shortbow, quiver and 20 arrows","Thieves' Tools","Burglar's Pack"],gp:8,secret:["Thieves' Cant"],xl:1,
+  gets:["<b>Sneak Attack:</b> 2d6 extra damage when you catch an enemy off guard.","<b>Cunning Action:</b> dash, slip away or hide, and still attack.","<b>Expertise:</b> be brilliant at two of your skills.","<b>Thief:</b> your {sub}. Pick locks, pockets and fights at high speed."],
+  tricks:[{t:"Sneak Attack",d:"Once per turn, add <b>2d6</b> to a hit. It works if you had {adv}, or if a friend is standing next to your target. It never works with disadvantage."},{t:"Cunning Action",d:"{bonus}. Dash to move again, Disengage to leave without being hit, or Hide."},
+   {t:"Steady Aim",adv:"Take aim",d:"{bonus}, if you haven't moved. Your next attack has advantage, but you can't move this turn. An easy way to get Sneak Attack."},{t:"Fast Hands",d:"{bonus}. Pick a lock, disarm a trap, pick a pocket, or use an object."}],
+  passive:[["Second-Story Work","You climb as fast as you walk, and jump using Dexterity."],["Thieves' Cant","A secret language of hints and chalk marks that other rogues understand."]],
+  moves:["aim"],tip:"Use Steady Aim first. It gives you advantage, and advantage sets up Sneak Attack."},
+ monk:{cls:"monk",sub:"Warrior of the Open Hand",subd:"your flurry of punches can shove, trip or daze",story:"bare hands",ab:"dex",prio:["dex","wis","con"],hd:8,saves:["str","dex"],bgs:["criminal","soldier"],dexy:1,fast:10,
+  cs:[2,["Acrobatics","Insight","Stealth","Athletics","History","Religion"]],ac:M=>10+M.dex+M.wis,scores:{str:12,dex:15,con:13,int:10,wis:14,cha:8},swing:"Strike with spear",
+  wp:[["Spear"],["Unarmed strike"],["Dagger"]],gear:["Spear","5 daggers","Flute","Explorer's Pack"],gp:11,actNote:"Then punch once more as a bonus action, for free.",
+  gets:["<b>Martial arts:</b> attack, then throw an extra punch for free.","<b>Focus:</b> three points to spend on extra punches, dodging or speed.","<b>Deflect Attacks:</b> knock a blow aside with your bare hands.","<b>Open Hand:</b> your {sub}. Your punches can push, trip or daze."],
+  tricks:[{k:"focus",t:"Focus Points",n:3,r:"all",d:"Fuel for your best moves.",opts:[{t:"Flurry of Blows",d:c=>`{bonus}. Punch twice instead of once. Each hit can also daze (no free hits as you leave), push 15 feet (Strength save) or trip (Dexterity save). DC ${c.kdc}.`,say:"Make two unarmed strikes now."},{t:"Patient Defense",d:"{bonus}. Disengage and Dodge together. Or just Disengage for free.",say:"Enemies have disadvantage to hit you until your next turn."},{t:"Step of the Wind",d:"{bonus}. Disengage and Dash together, and jump twice as far. Or just Dash for free.",say:"Move again, and nobody gets a free hit."}]},
+   {k:"deflect",t:"Deflect Attacks",d:c=>`{reaction}, when you're hit by a blade, club or arrow. Reduce the damage by 1d10 + ${c.M.dex+3}. If that stops all of it, you can spend a Focus Point to send 2d6 + ${c.M.dex} damage at someone (Dexterity save, DC ${c.kdc}).`,roll:[1,10,c=>c.M.dex+3],as:"block"},
+   {k:"meta",t:"Uncanny Metabolism",n:1,d:"When you roll Initiative, get all your Focus Points back and heal 1d6 + 3.",roll:[1,6,()=>3],as:"heal",self:1,go:s=>{s.used.focus=0}}],
+  passive:[["Unarmored Defense","Dexterity and Wisdom both add to your armor. Already counted. Don't wear armor or a shield."],["Unarmored Movement","You're 10 feet faster than other people. Already counted."]],
+  moves:["punch","flurry"],tip:"Attack with your spear, then use your bonus action to punch. Flurry of Blows is two punches."},
+ paladin:{cls:"paladin",sub:"Oath of Devotion",subd:"honest, brave, and able to make your weapon shine",story:"a sacred oath",ab:"str",cast:"cha",prio:["str","cha","con"],hd:10,saves:["wis","cha"],bgs:["soldier","acolyte"],mail:1,
+  cs:[2,["Persuasion","Insight","Athletics","Intimidation","Medicine","Religion"]],ac:()=>18,scores:{str:15,dex:10,con:13,int:8,wis:12,cha:14},styles:["defense"],swing:"Swing longsword",
+  wp:[["Longsword","Sap"],["Javelin","Slow"]],gear:["Chain mail","Shield","Longsword","6 javelins","Holy symbol","Priest's Pack"],gp:9,slots:{1:3},
+  spl:[4,["Bless","Cure Wounds","Command","Heroism","Searing Smite","Divine Favor","Detect Magic"]],always:["Divine Smite","Shield of Faith","Protection from Evil and Good"],free:{"Divine Smite":"smite"},
+  gets:["<b>Divine Smite:</b> turn a good hit into a glorious one.","<b>Lay on Hands:</b> 15 points of healing to hand out by touch.","<b>A few spells:</b> already picked for you.","<b>Oath of Devotion:</b> your {sub}. Make your sword glow and strike true."],
+  tricks:[{k:"lay",t:"Lay on Hands",n:15,unit:"points",d:"{bonus}. Touch someone, or yourself, and pour in healing.",opts:[{t:"Heal 5",cost:5,flat:5,as:"heal"},{t:"Heal 1",cost:1,flat:1,as:"heal",d:"Enough to get a fallen friend back up."},{t:"Cure poison",cost:5,say:"They're no longer poisoned."}]},
+   {k:"chan",t:"Channel Divinity",n:2,r:"one",d:"Holy power, twice between long rests.",opts:[{t:"Sacred Weapon",on:"sacred",d:c=>`When you attack. For 10 minutes your longsword glows and gets +${Math.max(1,c.M.cha)} to hit.`,say:"Your longsword glows. The bonus is now included."},{t:"Divine Sense",d:"{bonus}. For 10 minutes, sense undead, fiends and celestials within 60 feet.",say:"Ask the DM what you sense within 60 feet."}]}],
+  passive:[],moves:["smite","lay"],tip:"Swing first. If you hit, follow it with Divine Smite."},
+ ranger:{cls:"ranger",sub:"Hunter",subd:"you're trained to bring down dangerous prey",story:"a longbow",ab:"dex",cast:"wis",prio:["dex","wis","con"],hd:10,saves:["str","dex"],bgs:["criminal","soldier"],
+  cs:[3,["Perception","Survival","Stealth","Nature","Animal Handling","Athletics","Insight","Investigation"]],ex:[1,["Perception","Survival","Stealth"]],ac:M=>12+M.dex,scores:{str:12,dex:15,con:13,int:8,wis:14,cha:10},styles:["archery","defense","twf"],swing:"Shoot longbow",
+  wp:[["Longbow","Slow"],["Shortsword","Vex"],["Scimitar",null,{off:1,note:"A bonus action, after you attack with the shortsword."}]],gear:["Studded leather armor","Scimitar","Shortsword","Longbow, quiver and 20 arrows","Druidic focus","Explorer's Pack"],gp:7,slots:{1:3},xl:2,
+  spl:[4,["Cure Wounds","Ensnaring Strike","Goodberry","Speak with Animals","Entangle","Fog Cloud","Longstrider","Detect Magic"]],always:["Hunter's Mark"],free:{"Hunter's Mark":"mark"},
+  opt:{label:"How do you hunt?",opts:{colossus:["Colossus Slayer","Once a turn, deal 1d8 extra damage to an enemy that's already hurt."],horde:["Horde Breaker","Once a turn, attack a second enemy standing right beside the first."]}},
+  gets:["<b>Hunter's Mark:</b> mark your prey and deal extra damage to it.","<b>Longbow expert:</b> dangerous from 150 feet away.","<b>A few spells:</b> nature magic, already picked for you.","<b>Hunter:</b> your {sub}. Finish off wounded enemies faster."],
+  tricks:[],passive:[["Hunter's Lore","You know what your marked target resists, ignores or fears."]],
+  moves:["mark"],tip:"Use Hunter's Mark first. It's a bonus action, so you can still shoot this turn."},
+ cleric:{cls:"cleric",sub:"Life Domain",subd:"your healing spells heal more",story:"faith and a heavy mace",ab:"wis",cast:"wis",magic:1,life:1,prio:["wis","con","cha"],hd:8,saves:["wis","cha"],bgs:["acolyte","sage"],lore:["Arcana","Religion"],
+  cs:[2,["Medicine","Insight","Persuasion","History","Religion"]],ac:M=>15+Math.min(2,M.dex),scores:{str:14,dex:8,con:13,int:10,wis:15,cha:12},
+  wp:[["Mace"]],gear:["Chain shirt","Shield","Mace","Holy symbol","Priest's Pack"],gp:7,slots:{1:4,2:2},
+  can:[4,["Sacred Flame","Guidance","Thaumaturgy","Spare the Dying","Light","Mending","Resistance"]],spl:[6,["Healing Word","Guiding Bolt","Shield of Faith","Command","Spiritual Weapon","Hold Person","Sanctuary","Inflict Wounds","Detect Magic","Prayer of Healing","Silence"]],always:["Bless","Cure Wounds","Aid","Lesser Restoration"],
+  gets:["<b>Healing:</b> keep everyone standing, even from across the room.","<b>Holy light:</b> burn enemies any time you like.","<b>Channel Divinity:</b> scare off the undead or save the whole group.","<b>Life Domain:</b> your {sub}. All your healing spells do more."],
+  tricks:[{k:"chan",t:"Channel Divinity",n:2,r:"one",d:"Divine power straight from your god. Each of these takes your action.",opts:[{t:"Heal someone",d:c=>`Within 30 feet. Heal 1d8 + ${c.cm}.`,roll:[1,8,c=>c.cm],as:"heal"},{t:"Burn someone",d:c=>`Within 30 feet. 1d8 + ${c.cm} radiant or necrotic damage.`,roll:[1,8,c=>c.cm],as:"radiant",sv:"con",half:1},{t:"Turn Undead",d:c=>`Undead within 30 feet make a Wisdom save (DC ${c.sdc}) or flee.`,say:"Each undead that fails runs from you for a minute, or until it's hurt."},{t:"Preserve Life",d:"Split 15 healing among friends within 30 feet who are at half health or less. It can't take anyone above half.",say:"Share out 15 hit points however you like."}]}],
+  passive:[["Disciple of Life","Healing spells you cast with a slot heal 2 extra, plus the slot's level. The Cast button adds it for you."],["Divine Order: Thaumaturge","One extra small spell, and a bonus to Arcana and Religion. Already counted."]],
+  moves:[],tip:"Sacred Flame costs nothing, so use it freely. Save your big spells for when they matter."},
+ bard:{cls:"bard",sub:"College of Lore",subd:"extra skills, and insults that throw enemies off",story:"a song and a sharp tongue",ab:"cha",cast:"cha",magic:1,prio:["cha","dex","con"],hd:8,saves:["dex","cha"],bgs:["acolyte","criminal"],jack:1,
+  cs:[6,ALLSK],pref:["Persuasion","Performance","Deception","Perception","Stealth","Insight","Acrobatics","Investigation"],ex:[2,["Persuasion","Performance","Deception"]],ac:M=>11+M.dex,scores:{str:8,dex:14,con:12,int:13,wis:10,cha:15},
+  wp:[["Dagger"]],gear:["Leather armor","2 daggers","Lute","Entertainer's Pack"],gp:19,slots:{1:4,2:2},
+  can:[2,["Vicious Mockery","Minor Illusion","Starry Wisp","Mage Hand","Light","Prestidigitation","Dancing Lights","Mending"]],spl:[6,["Healing Word","Dissonant Whispers","Faerie Fire","Charm Person","Shatter","Invisibility","Cure Wounds","Sleep","Thunderwave","Disguise Self","Heroism","Command","Detect Magic","Suggestion","Hold Person","Heat Metal"]],
+  gets:["<b>Bardic Inspiration:</b> hand a friend a bonus die when they need it.","<b>Magic:</b> insults that hurt, healing words and clever tricks.","<b>Skills for days:</b> you're good at nearly everything.","<b>College of Lore:</b> your {sub}. Heckle enemies so badly they miss."],
+  tricks:[{k:"insp",t:"Bardic Inspiration",n:M=>Math.max(1,M.cha),d:"A six-sided die of pure encouragement.",opts:[{t:"Inspire a friend",d:"{bonus}, within 60 feet. In the next hour, when they fail a roll, they can add 1d6 to it.",say:"Hand them a d6. They add it to one failed roll in the next hour."},{t:"Cutting Words",d:"{reaction}, within 60 feet. When an enemy hits, passes a check or rolls damage, subtract 1d6.",roll:[1,6,()=>0],as:"cut",say:"Take it off the enemy's roll."}]}],
+  passive:[["Jack of All Trades","You add 1 to every skill you aren't trained in. Already counted."]],
+  moves:[],tip:"Vicious Mockery does a little damage, and makes Gruk worse at hitting you."},
+ sorcerer:{cls:"sorcerer",sub:"Draconic Sorcery",subd:"dragon blood makes you tougher and gives you extra spells",story:"dragon fire",ab:"cha",cast:"cha",magic:1,prio:["cha","con","dex"],hd:6,hpx:3,saves:["con","cha"],bgs:["acolyte","criminal"],
+  cs:[2,["Persuasion","Arcana","Intimidation","Deception","Insight","Religion"]],ac:M=>10+M.dex+M.cha,scores:{str:10,dex:13,con:14,int:8,wis:12,cha:15},
+  wp:[["Dagger"],["Spear"]],gear:["Spear","2 daggers","Crystal (arcane focus)","Dungeoneer's Pack"],gp:28,slots:{1:4,2:2},
+  can:[4,["Fire Bolt","Sorcerous Burst","Mage Hand","Prestidigitation","Ray of Frost","Shocking Grasp","Acid Splash","Light","Minor Illusion"]],spl:[6,["Magic Missile","Shield","Burning Hands","Sleep","Scorching Ray","Misty Step","Thunderwave","Charm Person","Feather Fall","Detect Magic","Shatter","Mirror Image","Invisibility","Hold Person","Web"]],always:["Chromatic Orb","Command","Dragon's Breath","Alter Self"],
+  gets:["<b>Big, loud magic:</b> fire, force and lightning.","<b>Innate Sorcery:</b> light up, and your spells hit more often.","<b>Sorcery Points:</b> bend your spells or fuel more of them.","<b>Draconic Sorcery:</b> your {sub}. Scales instead of armor."],
+  tricks:[{k:"innate",t:"Innate Sorcery",n:2,on:"innate",d:"{bonus}. For 1 minute your spell attacks have advantage, and your spells are harder to resist.",say:"Your spell attacks have advantage for the next minute."},
+   {k:"points",t:"Sorcery Points",n:3,d:"Spend them to bend the rules.",opts:[{t:"Empowered Spell",cost:1,d:c=>`Reroll up to ${Math.max(1,c.M.cha)} of a spell's damage dice. Keep the new numbers.`,say:"Reroll the low ones. You have to keep the new numbers."},{t:"Quickened Spell",cost:2,d:"Cast an action spell as a bonus action. You can only cast one big spell that turn.",say:"Cast it as a bonus action."},{t:"New level 1 slot",cost:2,d:"{bonus}. Get a level 1 slot back.",need:s=>s.used.s1>0,go:s=>{s.used.s1--},say:"One level 1 slot is back."},{t:"New level 2 slot",cost:3,d:"{bonus}. Get a level 2 slot back.",need:s=>s.used.s2>0,go:s=>{s.used.s2--},say:"One level 2 slot is back."}]}],
+  passive:[["Draconic Resilience","3 extra hit points, and Charisma adds to your armor. Already counted."]],
+  moves:["innate"],tip:"Start with Innate Sorcery. It's a bonus action, and it gives your spell attacks advantage."},
+ warlock:{cls:"warlock",sub:"Fiend Patron",subd:"your bargain is with something from the lower planes, and it rewards you for winning",story:"borrowed power",ab:"cha",cast:"cha",magic:1,prio:["cha","con","dex"],hd:8,saves:["wis","cha"],bgs:["acolyte","criminal"],
+  cs:[2,["Deception","Arcana","Intimidation","Investigation","History","Nature","Religion"]],ac:M=>13+M.dex,scores:{str:8,dex:14,con:13,int:12,wis:10,cha:15},
+  wp:[["Dagger"],["Sickle"]],gear:["Leather armor","Sickle","2 daggers","Orb (arcane focus)","Book of occult lore","Scholar's Pack"],gp:15,slots:{2:2},pact:1,blast:1,
+  can:[2,["Eldritch Blast","Minor Illusion","Mage Hand","Prestidigitation","Chill Touch","Poison Spray"]],spl:[4,["Hex","Hellish Rebuke","Misty Step","Invisibility","Charm Person","Protection from Evil and Good","Mirror Image","Hold Person","Darkness"]],always:["Burning Hands","Scorching Ray","Command","Suggestion"],
+  gets:["<b>Eldritch Blast:</b> one excellent attack you can use all day.","<b>Fast recharge:</b> only two big spells, but they return on a {short}.","<b>Invocations:</b> gifts from your patron that are always on.","<b>Fiend Patron:</b> your {sub}. Win, and it rewards you."],
+  tricks:[{k:"cunning",t:"Magical Cunning",n:1,d:"Outside a fight, spend a minute on a strange ritual to get one spell slot back.",need:s=>s.used.s2>0,go:s=>{s.used.s2--},say:"One spell slot is back."}],
+  passive:[["Dark One's Blessing",c=>`When you drop an enemy, or a friend drops one within 10 feet of you, gain ${Math.max(1,c.M.cha+3)} temporary hit points.`],["Agonizing Blast","Your Charisma adds to Eldritch Blast damage. Already counted."],["Repelling Blast","Eldritch Blast can push a Large or smaller target back 10 feet. Cliffs are your friend."],["Armor of Shadows","Mage Armor protects you all day for free. Already counted."]],
+  moves:["hex"],tip:"Use Hex first if you have it. It's a bonus action, and every blast after that hits harder."},
+ wizard:{cls:"wizard",sub:"Evoker",subd:"your explosive spells work even when they miss",story:"a very heavy book",ab:"int",cast:"int",magic:1,potent:1,book:1,prio:["int","con","dex"],hd:6,saves:["int","wis"],bgs:["sage","criminal"],
+  cs:[2,["Investigation","Insight","Arcana","History","Medicine","Nature","Religion"]],ex:[1,["Arcana","Investigation","History","Nature","Religion","Medicine"],1],ac:M=>10+M.dex,scores:{str:8,dex:12,con:13,int:15,wis:14,cha:10},
+  wp:[["Quarterstaff"],["Dagger"]],gear:["Quarterstaff (arcane focus)","2 daggers","Robe","Spellbook","Scholar's Pack"],gp:5,slots:{1:4,2:2},
+  can:[3,["Fire Bolt","Mage Hand","Minor Illusion","Ray of Frost","Light","Prestidigitation","Shocking Grasp"]],spl:[6,["Magic Missile","Shield","Mage Armor","Sleep","Scorching Ray","Misty Step","Burning Hands","Thunderwave","Detect Magic","Feather Fall","Shatter","Invisibility"]],
+  gets:["<b>The best spell list:</b> something for every problem.","<b>A spellbook:</b> 12 spells inside. Each morning you ready six.","<b>Arcane Recovery:</b> catch your breath and get magic back.","<b>Evoker:</b> your {sub}. Even a miss does some damage."],
+  tricks:[{k:"arcane",t:"Arcane Recovery",n:1,d:"Finish a short rest, then get some magic back. Once a day.",opts:[{t:"One level 2 slot",need:s=>s.used.s2>0,go:s=>{s.used.s2--},say:"One level 2 slot is back."},{t:"Two level 1 slots",need:s=>s.used.s1>0,go:s=>{s.used.s1=Math.max(0,s.used.s1-2)},say:"Up to two level 1 slots are back."}]}],
+  passive:[["Potent Cantrip","If a small damage spell misses or is resisted, it still deals half damage."],["Ritual Adept","You can cast Detect Magic from your book without a slot, if you have 10 extra minutes."]],
+  moves:[],tip:"Fire Bolt costs nothing. Magic Missile costs a slot, but it can't miss."},
+ druid:{cls:"druid",sub:"Circle of the Land",subd:"you draw extra spells from one kind of landscape",story:"the wild itself",ab:"wis",cast:"wis",magic:1,prio:["wis","con","dex"],hd:8,saves:["int","wis"],bgs:["sage","acolyte"],lore:["Arcana","Nature"],
+  cs:[2,["Perception","Nature","Survival","Animal Handling","Insight","Medicine","Arcana","Religion"]],ac:M=>13+M.dex,scores:{str:8,dex:12,con:14,int:13,wis:15,cha:10},
+  wp:[["Quarterstaff"],["Sickle"]],gear:["Leather armor","Shield","Sickle","Quarterstaff (druidic focus)","Explorer's Pack","Herbalism Kit"],gp:9,slots:{1:4,2:2},secret:["Druidic"],
+  can:[3,["Starry Wisp","Guidance","Druidcraft","Produce Flame","Poison Spray","Spare the Dying","Mending","Resistance"]],spl:[6,["Healing Word","Entangle","Faerie Fire","Thunderwave","Moonbeam","Pass without Trace","Cure Wounds","Goodberry","Detect Magic","Longstrider","Flaming Sphere","Spike Growth","Barkskin","Heat Metal","Aid"]],always:["Speak with Animals"],
+  opt:{label:"Which land do you belong to?",opts:{temperate:["Forest and field","Misty Step, Sleep and Shocking Grasp."],arid:["Desert","Burning Hands, Blur and Fire Bolt."],polar:["Frozen north","Hold Person, Fog Cloud and Ray of Frost."],tropical:["Jungle","Web, Ray of Sickness and Acid Splash."]},
+   spells:{temperate:["Shocking Grasp","Sleep","Misty Step"],arid:["Fire Bolt","Burning Hands","Blur"],polar:["Ray of Frost","Fog Cloud","Hold Person"],tropical:["Acid Splash","Ray of Sickness","Web"]}},
+  gets:["<b>Wild Shape:</b> turn into a wolf, a horse, a rat or a spider.","<b>Nature magic:</b> vines, moonlight and healing.","<b>Talk to animals:</b> whenever you like, with a spell.","<b>Circle of the Land:</b> your {sub}. Extra spells from the land you love."],
+  tricks:[{k:"wild",t:"Wild Shape",n:2,r:"one",d:"Become an animal, or let the wild flow through you.",opts:[{t:"Become an animal",d:"{bonus}. Turn into one of the forms below for up to an hour. Keep your hit points and mind, and gain 3 temporary hit points. You can't cast spells until you change back.",say:"Pick a form. You have 3 temporary hit points. Change back as a bonus action."},{t:"Land's Aid",d:c=>`Your action. A 10-foot circle of flowers and thorns within 60 feet. Enemies you choose take 2d6 damage (Constitution save, DC ${c.sdc}, for half), and one friend heals 2d6.`,roll:[2,6,()=>0],as:"aid",sv:"con",half:1}]}],
+  passive:[["Primal Order: Magician","One extra small spell, and a bonus to Arcana and Nature. Already counted."],["Wild Companion","Spend a spell slot or a Wild Shape to call an animal spirit that scouts for you until your next long rest."]],
+  moves:[],tip:"Your small spells cost nothing. Use a big spell when you want the fight over sooner."}};
+const kitOf=s=>KIT[s.kit],clsOf=s=>s.kit?CLS[KIT[s.kit].cls]:null;
+const STYLE={
+ defense:["Defense","+1 to your Armor Class while you wear armor. Always on, nothing to remember."],
+ gwf:["Great Weapon Fighting","When you swing a two-handed weapon, any 1 or 2 on the damage dice counts as a 3."],
+ twf:["Two-Weapon Fighting","Your second blade hits as hard as your first."],
+ archery:["Archery","+2 to hit with your longbow."]};
+const BG={
+ soldier:{n:"Soldier",story:"soldier",pitch:"You marched, you drilled, you survived.",ab:["str","dex","con"],sk:["Athletics","Intimidation"],feat:"savage",tool:"One gaming set",gear:["Spear","Shortbow, quiver and 20 arrows","Gaming set","Healer's Kit","Traveler's clothes"],gp:14},
+ criminal:{n:"Criminal",story:"criminal",pitch:"You know which windows don't lock.",ab:["dex","con","int"],sk:["Sleight of Hand","Stealth"],feat:"alert",tool:"Thieves' Tools",gear:["2 daggers","Thieves' Tools","Crowbar","2 pouches","Traveler's clothes"],gp:16},
+ acolyte:{n:"Acolyte",story:"temple acolyte",pitch:"You served in a temple and learned a little holy magic.",ab:["int","wis","cha"],sk:["Insight","Religion"],feat:"cleric",tool:"Calligrapher's Supplies",gear:["Calligrapher's Supplies","Prayer book","Holy symbol","10 sheets of parchment","Robe"],gp:8},
+ sage:{n:"Sage",story:"scholar",pitch:"You read the books other people were afraid of.",ab:["con","int","wis"],sk:["Arcana","History"],feat:"wizard",tool:"Calligrapher's Supplies",gear:["Quarterstaff","Calligrapher's Supplies","History book","8 sheets of parchment","Robe"],gp:8}};
+const FEAT={
+ savage:["Savage Attacker","Once on each of your turns when you hit with a weapon, roll its damage dice twice and use the better result."],
+ alert:["Alert","Add +2 to Initiative. Right after rolling it, you can swap your place in the order with a willing friend."],
+ skilled:["Skilled","Training in three extra skills."],
+ cleric:["Magic Initiate (Cleric)","You know two small holy spells you can use freely, and one stronger spell you can cast for free once per long rest."],
+ wizard:["Magic Initiate (Wizard)","You know two small wizard spells you can use freely, and one stronger spell you can cast for free once per long rest."]};
+const SPELL={
+ cleric:{c:{Guidance:"Touch a friend to add 1d4 to checks with one skill you name.",Light:"Make an object glow like a torch.","Sacred Flame":"Holy fire falls on an enemy.",Thaumaturgy:"Booming voice, shaking ground, slamming doors.","Spare the Dying":"Stop a dying friend from slipping away.",Mending:"Repair something small that broke.",Resistance:"A friend takes 1d4 less of one damage type."},l:{"Cure Wounds":"Heal someone by touch.",Bless:"Three friends add 1d4 to attacks and saving throws.","Shield of Faith":"+2 Armor Class for one creature.","Healing Word":"Heal a friend from across the room.",Sanctuary:"Make enemies think twice about attacking someone."}},
+ wizard:{c:{"Fire Bolt":"Throw a bolt of fire.",Light:"Make an object glow like a torch.","Mage Hand":"A floating hand that fetches things.","Minor Illusion":"Create a small sound or image.",Prestidigitation:"Harmless party tricks.","Ray of Frost":"A freezing beam that slows the target.","Shocking Grasp":"Zap someone, then walk away safely."},l:{Shield:"A reaction that adds +5 to your Armor Class until your next turn.","Magic Missile":"Three darts that never miss.","Detect Magic":"Sense magic nearby.",Sleep:"Put a small group to sleep.","Feather Fall":"Everyone drifts down safely.","Burning Hands":"A sheet of flame from your fingertips."}}};
+/* species: opts = lineage choice; use = tracked ability [name, uses, resets on short rest] */
+const SP={
+ human:{n:"Human",art:"a",story:"human",pitch:"Ambitious and adaptable, good at anything.",speed:30,lang:["Dwarvish","Elvish"],
+  traits:["<b>Resourceful:</b> you gain Heroic Inspiration after each long rest. Spend it to reroll any die.","<b>Skillful:</b> one extra skill.","<b>Versatile:</b> one extra talent, called an origin feat."],use:["Heroic Inspiration",1],
+  label:"Choose your extra talent",opts:{alert:["Alert","+2 Initiative, so you usually act early"],savage:["Savage Attacker","Reroll weapon damage once a turn"],skilled:["Skilled","Three extra skills"]},fit:"Simple and flexible"},
+ orc:{n:"Orc",art:"an",story:"orc",pitch:"Relentless, and very hard to put down.",speed:30,dark:120,lang:["Orc","Giant"],
+  traits:["<b>Adrenaline Rush:</b> Dash as a bonus action and gain 2 temporary hit points. Twice per short or long rest.","<b>Relentless Endurance:</b> once per long rest, when you'd drop to 0 hit points, drop to 1 instead."],use:["Adrenaline Rush",2,1],use2:["Relentless Endurance",1],fit:"Great on the front line"},
+ goliath:{n:"Goliath",art:"a",story:"goliath",pitch:"Seven feet tall, with giant blood.",speed:35,lang:["Giant","Dwarvish"],
+  traits:["<b>Powerful Build:</b> advantage on checks to escape a grapple, and you carry far more than most."],use:["Giant's gift",2],label:"Which giant is your ancestor?",
+  opts:{stone:["Stone","When hurt, use your reaction to reduce the damage by 1d12 + Constitution"],fire:["Fire","Add 1d10 fire damage to a hit"],frost:["Frost","Add 1d6 cold damage to a hit and slow the target by 10 feet"],hill:["Hill","Knock a Large or smaller target prone when you hit"],cloud:["Cloud","Teleport 30 feet as a bonus action"],storm:["Storm","When hurt, zap the attacker for 1d8 thunder damage"]},fit:"Great on the front line"},
+ dwarf:{n:"Dwarf",art:"a",story:"dwarf",pitch:"Tough as the mountain they came from.",speed:30,dark:120,hp:1,lang:["Dwarvish","Giant"],
+  traits:["<b>Dwarven Toughness:</b> +1 hit point per level, already added.","<b>Dwarven Resilience:</b> half damage from poison, and advantage on saves against being poisoned.","<b>Stonecunning:</b> as a bonus action, feel movement through stone within 60 feet for 10 minutes."],use:["Stonecunning",2],fit:"Extra hit points"},
+ elf:{n:"Elf",art:"an",story:"elf",pitch:"Graceful, magical and older than they look.",speed:30,dark:60,lang:["Elvish","Gnomish"],
+  traits:["<b>Fey Ancestry:</b> advantage on saves against being charmed.","<b>Keen Senses:</b> one extra skill.","<b>Trance:</b> finish a long rest in 4 hours, and magic can't put you to sleep."],use:["Free lineage spell",1],label:"What kind of elf?",
+  opts:{wood:["Wood elf","Speed 35, plus Druidcraft and Longstrider"],high:["High elf","Prestidigitation and Detect Magic"],drow:["Drow","See 120 feet in the dark, plus Dancing Lights and Faerie Fire"]},fit:"Graceful, with a little magic"},
+ halfling:{n:"Halfling",art:"a",story:"halfling",pitch:"Small, brave and absurdly lucky.",speed:30,small:1,lang:["Halfling","Goblin"],
+  traits:["<b>Luck:</b> when you roll a 1 on a d20, roll again.","<b>Brave:</b> advantage on saves against being frightened.","<b>Nimble:</b> move through the space of anyone bigger than you.","<b>Naturally Stealthy:</b> hide behind anyone bigger than you."],fit:"Forgiving of bad luck"},
+ dragonborn:{n:"Dragonborn",art:"a",story:"dragonborn",pitch:"Dragon blood, scales and all.",speed:30,dark:60,lang:["Draconic","Elvish"],
+  traits:["<b>Breath Weapon:</b> swap an attack for a 15-foot cone or 30-foot line. Those caught make a Dexterity save against DC {dc}, taking 1d10 damage or half.","<b>Resistance:</b> half damage from your own element."],use:["Breath Weapon",2],label:"What do you breathe?",
+  opts:{fire:["Fire","Red, gold or brass dragon"],cold:["Cold","White or silver dragon"],lightning:["Lightning","Blue or bronze dragon"],acid:["Acid","Black or copper dragon"],poison:["Poison","Green dragon"]},fit:"Has a breath weapon"},
+ gnome:{n:"Gnome",art:"a",story:"gnome",pitch:"Tiny, curious and hard to fool.",speed:30,small:1,dark:60,lang:["Gnomish","Dwarvish"],
+  traits:["<b>Gnomish Cunning:</b> advantage on Intelligence, Wisdom and Charisma saves."],label:"What kind of gnome?",
+  opts:{forest:["Forest gnome","Minor Illusion, and you can talk to animals"],rock:["Rock gnome","Mending, Prestidigitation and tiny clockwork gadgets"]},fit:"Resists mind magic"},
+ tiefling:{n:"Tiefling",art:"a",story:"tiefling",pitch:"Horns, a tail and an infernal family tree.",speed:30,dark:60,lang:["Elvish","Orc"],
+  traits:["<b>Otherworldly Presence:</b> you know Thaumaturgy, for booming voices and slamming doors."],use:["Free legacy spell",1],label:"Where does the blood come from?",
+  opts:{infernal:["Infernal","Half damage from fire, plus Fire Bolt and Hellish Rebuke"],abyssal:["Abyssal","Half damage from poison, plus Poison Spray and Ray of Sickness"],chthonic:["Chthonic","Half damage from necrotic, plus Chill Touch and False Life"]},fit:"Adds a little magic"}};
+const LANG=["Common Sign Language","Draconic","Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Orc"];
+const ALIGN=["Lawful Good","Neutral Good","Chaotic Good","Lawful Neutral","Neutral","Chaotic Neutral","Lawful Evil","Neutral Evil","Chaotic Evil"];
+const NAMES=["Bram Oakhand","Tamsin Vale","Orrick Stonebrow","Wren Halloway","Dagna Ironvow","Kesh Redmoor","Isolde Marr","Tobin Fairweather","Rurik Ashdown","Sable Thorne","Nim Quickstep","Hesper Dray","Corin Wolfsbane","Yara Emberfell"];
+const QUIRKS=["I name every weapon I own.","I never turn down a dare.","I keep a list of everyone I owe money.","I hum when I'm nervous.","I always pack snacks for the group.","I tell the same war story every night, and it keeps changing."];
+const GOALS=["find who burned down my village","pay off an enormous debt","become a legend worth a song","find my missing sibling","win back my family's name"];
+
+/* ---------- State ---------- */
+const PB=2,LV=3;
+const fresh=()=>({id:"h"+Date.now(),kit:null,style:null,bg:null,sp:null,opt:null,scores:null,boost:null,sk:{class:[],elf:[],any:[]},spells:{c:[],l:[]},cs:{c:[],l:[]},ex:[],kopt:null,on:{},lang:[],name:"",align:"Neutral Good",quirk:"",goal:"",premade:false,done:false,used:{},hp:null,note:""});
+/* ready-made heroes, one per class: [choices, one-line pitch, who they are, what a normal turn looks like] */
+const PRE={
+ heavy:[{style:"defense",bg:"soldier",sp:"human",opt:"alert",name:"Maren Holt",quirk:"I name every weapon I own.",goal:"win back my family's name",sk:{class:["Perception","Insight"],elf:[],any:["Survival"]}},
+  "Heavy armor, huge sword, very few surprises.","You served in a losing army and came home to a ruined family name. You're steady, hard to hurt and hard to surprise.","Walk up to something and swing your greatsword. Hurt? Use Second Wind. Big moment? Use Action Surge and swing again."],
+ barbarian:[{bg:"soldier",sp:"orc",name:"Grusha Redtusk",quirk:"I cry at weddings, sunsets and good soup.",goal:"become a legend worth a song",align:"Chaotic Good",sk:{class:["Perception","Survival","Animal Handling"],elf:[],any:[]}},
+  "Gets angry, swings an axe, refuses to fall down.","Your army lost its nerve at the gates. You didn't, and you held them alone until morning. Off the battlefield, you're a softie.","Start the fight with Rage. Then swing your greataxe every turn, and go Reckless when you want to hit harder."],
+ rogue:[{bg:"criminal",sp:"halfling",name:"Pip Lightfinger",quirk:"I keep a list of everyone I owe money.",goal:"pay off an enormous debt",align:"Chaotic Good",sk:{class:["Perception","Acrobatics","Investigation","Deception"],elf:[],any:[]},ex:["Stealth","Sleight of Hand"]},
+  "Small, sneaky, and luckier than anyone deserves to be.","You robbed the wrong noble and now owe the whole thieves' guild. Luckily, luck is what you're best at.","Fight next to a friend, or use Steady Aim first. Either one sets up Sneak Attack, and that's where your big damage comes from."],
+ monk:[{bg:"criminal",sp:"human",opt:"skilled",name:"Ansel Quill",quirk:"I hum when I'm nervous.",goal:"return everything I ever stole",align:"Lawful Good",sk:{class:["Acrobatics","Insight"],elf:[],any:["Perception","Athletics","Persuasion","Medicine"]}},
+  "Used to be a burglar. Now a very fast pair of fists.","You broke into a monastery to steal a bell. The monks caught you and offered you tea, and you never left.","Strike with your spear, then punch for free as a bonus action. Spend a Focus Point to punch twice instead."],
+ paladin:[{bg:"soldier",sp:"goliath",opt:"stone",name:"Torvan Highpeak",quirk:"I can't tell a lie, even a polite one.",goal:"keep a promise I made to a dying friend",align:"Lawful Good",sk:{class:["Persuasion","Insight"],elf:[],any:[]}},
+  "Seven feet of shining armor, with healing hands.","A friend fell beside you in battle, and you swore an oath to finish what they started. The oath answered back.","Swing your longsword. If it hits, add Divine Smite. If a friend goes down, touch them and use Lay on Hands."],
+ ranger:[{style:"archery",bg:"criminal",sp:"elf",opt:"wood",kopt:"colossus",name:"Sylwen Ashbrook",quirk:"I trust animals more than people, and I say so.",goal:"find my missing sibling",align:"Neutral Good",sk:{class:["Perception","Survival","Nature"],elf:["Insight"],any:[]},ex:["Perception"]},
+  "A quiet hunter who rarely misses.","You poached in the king's forest to feed your village. Then your sibling vanished in those same woods, and the trail led out into the world.","Cast Hunter's Mark on a target, then stay far back and shoot your longbow. Keep shooting the same one."],
+ cleric:[{bg:"acolyte",sp:"dwarf",name:"Brunna Coalhearth",quirk:"I always pack snacks for the group.",goal:"relight the sacred forge of my temple",align:"Lawful Good",sk:{class:["Medicine","Persuasion"],elf:[],any:[]}},
+  "Keeps everyone alive, and well fed.","Your temple's holy forge went cold one winter night. You packed a mace, a prayer book and far too many sandwiches, and went to find out why.","Use Sacred Flame on an enemy. When a friend is hurt, cast Healing Word. It's a bonus action, so you can do both."],
+ bard:[{bg:"acolyte",sp:"tiefling",opt:"infernal",name:"Vesper Lark",quirk:"I give every enemy a nickname, and it's never kind.",goal:"write a song people will still sing in 100 years",align:"Chaotic Good",sk:{class:["Persuasion","Performance","Deception","Perception","Stealth","Acrobatics"],elf:[],any:[]},ex:["Persuasion","Performance"]},
+  "Talks their way in, then sings about it later.","You were thrown out of the temple choir for improving the hymns. Everyone agreed the new verses were better, which was the problem.","Insult someone with Vicious Mockery, then hand a friend some Bardic Inspiration. Outside fights, do the talking."],
+ sorcerer:[{bg:"acolyte",sp:"dragonborn",opt:"fire",name:"Ravax Emberscale",quirk:"Small things catch fire when I sneeze.",goal:"learn which dragon I'm descended from",align:"Chaotic Good",sk:{class:["Persuasion","Arcana"],elf:[],any:[]}},
+  "Breathes fire. Also throws it.","You were a quiet temple helper until you hiccuped and burned down the library. They were very polite about asking you to leave.","Turn on Innate Sorcery, then throw Fire Bolt. Use Scorching Ray when you want something gone quickly."],
+ warlock:[{bg:"acolyte",sp:"tiefling",opt:"chthonic",name:"Malen Grey",quirk:"I talk to someone nobody else can see.",goal:"find a way out of the deal I made",align:"Chaotic Neutral",sk:{class:["Deception","Arcana"],elf:[],any:[]}},
+  "One great spell, one terrible bargain.","You read aloud from the wrong prayer book, and something in the dark said yes. It has been quite helpful so far. That's what worries you.","Cast Hex on a target, then blast it with Eldritch Blast every turn. It never runs out."],
+ wizard:[{bg:"sage",sp:"gnome",opt:"rock",name:"Fizzick Copperwhistle",quirk:"I write everything down, especially during emergencies.",goal:"prove my old professor wrong",align:"Neutral Good",sk:{class:["Investigation","Insight"],elf:[],any:[]},ex:["Arcana"]},
+  "Tiny scholar, enormous explosions.","Your professor said your theories would never work outside a classroom. You've left the classroom.","Stay at the back and throw Fire Bolt. Cast Magic Missile when you can't afford to miss, and Shield when something hits you."],
+ druid:[{bg:"sage",sp:"elf",opt:"wood",kopt:"temperate",name:"Ilmara Fernhollow",quirk:"I apologize to plants when I step on them.",goal:"find out what is poisoning my forest",align:"Neutral Good",sk:{class:["Nature","Survival"],elf:["Perception"],any:[]}},
+  "Friend of beasts. Sometimes is one.","You spent a hundred years cataloguing one forest. Now it's getting sick, and none of your books say why.","Throw a Starry Wisp at something. Cast Entangle or Moonbeam when enemies bunch up, or turn into a wolf and bite."]};
+const PREMADE=i=>({...fresh(),premade:true,done:true,kit:i,...PRE[i][0]});
+let S=fresh(),view="home",justPicked=null,swapFrom=null,tab="turn",adv=0,rollNo=0;
+/* a preview page runs in a frame that blocks printing and downloads, and has no link of its own to share */
+const framed=self!==top,canLink=!framed&&/^https?:$/.test(location.protocol);
+const $=q=>document.querySelector(q);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const has=(o,k)=>typeof k==="string"&&Object.prototype.hasOwnProperty.call(o,k);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const heroes=()=>{const h=store.get("fa-heroes",[]);return Array.isArray(h)?h.map(clean).filter(x=>x.done):[]};
+let dice=store.get("fa-dice","app")==="real"?"real":"app";
+const draft=()=>{const d=clean(store.get("fa-draft",null));return d.kit&&!d.done?d:null};
+function save(){
+  if(S.done){
+    store.set("fa-heroes",[S,...heroes().filter(h=>h.id!==S.id)]);store.set("fa-current",S.id);
+    if(store.get("fa-draft",null)?.id===S.id)store.set("fa-draft",null);
+  }else{store.set("fa-draft",S);store.set("fa-current",null)}
+}
+/* hero codes: every choice packed into text, so a hero can travel without an account */
+const CODE=/FA1\.([\w-]+)/;
+function encode(s){
+  const a=[s.kit,s.style,s.bg,s.sp,s.opt,AB.map(x=>s.scores[x[0]]),s.boost.even?1:0,s.boost.a,s.boost.b,...["class","elf","any"].map(g=>s.sk[g].map(x=>Object.keys(SK).indexOf(x))),s.spells.c,s.spells.l,s.lang.map(l=>LANG.indexOf(l)),ALIGN.indexOf(s.align),s.premade?1:0,s.name,s.quirk,s.goal],k=KIT[s.kit],mi=Object.keys(MAGIC),n=l=>l.map(x=>mi.indexOf(x));
+  /* Fighter codes keep their original shape, so ones already shared still match */
+  if(k.cls!=="fighter")a.push(n(s.cs.c),n(s.cs.l),s.ex.map(x=>Object.keys(SK).indexOf(x)),s.kopt);
+  return"FA1."+btoa(Array.from(new TextEncoder().encode(JSON.stringify(a)),b=>String.fromCharCode(b)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decode(t){
+  const x=CODE.exec(String(t).slice(0,9000));if(!x)return null;
+  try{
+    const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))),sk=i=>a[i].map(n=>Object.keys(SK)[n]);
+    let n=7;for(const ch of x[1])n=(n*31+ch.charCodeAt(0))>>>0;
+    const h=clean({id:"x"+n,kit:a[0],style:a[1],bg:a[2],sp:a[3],opt:a[4],scores:Object.fromEntries(AB.map((b,i)=>[b[0],a[5][i]])),boost:{even:!!a[6],a:a[7],b:a[8]},sk:{class:sk(9),elf:sk(10),any:sk(11)},spells:{c:a[12],l:a[13]},lang:a[14].map(i=>LANG[i]),align:ALIGN[a[15]],cs:{c:(a[20]||[]).map(i=>Object.keys(MAGIC)[i]),l:(a[21]||[]).map(i=>Object.keys(MAGIC)[i])},ex:(a[22]||[]).map(i=>Object.keys(SK)[i]),kopt:a[23],premade:!!a[16],name:a[17],quirk:a[18],goal:a[19],done:true});
+    return h.done?h:null;
+  }catch{return null}
+}
+function loadCode(t,replace){
+  const h=decode(t);
+  if(!h){if(replace)go("home",true);tell("That hero didn't load","Part of the link or code may be missing. Copy the whole thing and try again.");return}
+  S=heroes().find(x=>x.id===h.id)||h;save();go("sheet",replace);
+}
+function tell(t,p,o={}){
+  const d=$("#dlg");$("#dlgh").textContent=t;$("#dlgp").textContent=p;
+  $("#dlgt").hidden=!o.text;$("#dlgt").value=o.text||"";
+  $("#dlgy").hidden=!o.yes;$("#dlgy").textContent=o.yes||"";$("#dlgn").textContent=o.yes?"Cancel":"Got it";
+  $("#dlgn").className=o.yes?"btn plain sm":"btn sm";
+  d.returnValue="";d.onclose=()=>{if(o.yes&&d.returnValue==="yes")o.then()};d.showModal();
+}
+/* accept only known values, so an edited or damaged backup can't break the page */
+function clean(r){
+  const s=fresh();if(!r||typeof r!=="object")return s;
+  if(typeof r.id==="string")s.id=r.id.replace(/[^\w-]/g,"").slice(0,40)||s.id;
+  if(has(KIT,r.kit))s.kit=r.kit;
+  if(has(BG,r.bg))s.bg=r.bg;
+  if(has(SP,r.sp))s.sp=r.sp;
+  if(s.sp&&SP[s.sp].opts&&has(SP[s.sp].opts,r.opt))s.opt=r.opt;
+  if(has(STYLE,r.style))s.style=r.style;
+  if(r.scores&&AB.map(a=>r.scores[a[0]]).sort((a,b)=>a-b).join()==="8,10,12,13,14,15")s.scores=Object.fromEntries(AB.map(a=>[a[0],r.scores[a[0]]]));
+  if(r.boost&&typeof r.boost==="object")s.boost={a:String(r.boost.a),b:String(r.boost.b),even:!!r.boost.even};
+  for(const g of["class","elf","any"])if(Array.isArray(r.sk?.[g]))s.sk[g]=r.sk[g].filter(x=>has(SK,x));
+  for(const g of["c","l"])if(Array.isArray(r.spells?.[g]))s.spells[g]=r.spells[g].map(String);
+  for(const g of["c","l"])if(Array.isArray(r.cs?.[g]))s.cs[g]=r.cs[g].filter(x=>has(MAGIC,x));
+  if(Array.isArray(r.ex))s.ex=r.ex.filter(x=>has(SK,x));
+  if(typeof r.kopt==="string")s.kopt=r.kopt;
+  if(r.on&&typeof r.on==="object")for(const f of["rage","sacred","innate","mage"])if(r.on[f]===true)s.on[f]=true;
+  if(Array.isArray(r.lang))s.lang=r.lang.filter(l=>LANG.includes(l)).slice(0,2);
+  if(ALIGN.includes(r.align))s.align=r.align;
+  for(const k of["name","quirk","goal"])if(typeof r[k]==="string")s[k]=r[k].slice(0,160);
+  if(typeof r.note==="string")s.note=r.note.slice(0,2000);
+  if(r.used&&typeof r.used==="object")for(const k in r.used){const n=+r.used[k];if(n>0&&n<100)s.used[k]=Math.floor(n)}
+  s.premade=!!r.premade;if(Number.isFinite(r.hp))s.hp=r.hp;
+  s.done=!!(r.done&&s.kit&&s.bg&&s.sp);
+  settle(s);return s;
+}
+const bgFeat=s=>s.bg&&BG[s.bg].feat;
+const featsOf=s=>[bgFeat(s),s.sp==="human"?s.opt:null].filter(Boolean);
+function groups(s){
+  const g=[],k=kitOf(s);
+  if(k)g.push({k:"class",n:k.cs[0],list:k.cs[1],label:`${clsOf(s).n} training: choose ${k.cs[0]}`});
+  if(s.sp==="elf")g.push({k:"elf",n:1,list:["Insight","Perception","Survival"],label:"Elf senses: choose 1"});
+  if(s.sp==="human"){const n=s.opt==="skilled"?4:1;g.push({k:"any",n,list:Object.keys(SK),label:`Human versatility: choose ${n}`})}
+  return g;
+}
+/* spells that come with the class and can't be traded */
+const always=s=>{const k=kitOf(s);return k?[...(k.always||[]),...(k.opt?.spells?.[s.kopt]||[])]:[]};
+/* small spells and the free spell from a species lineage */
+const LINE={elf:{wood:[["Druidcraft"],"Longstrider"],high:[["Prestidigitation"],"Detect Magic"],drow:[["Dancing Lights"],"Faerie Fire"]},tiefling:{infernal:[["Thaumaturgy","Fire Bolt"],"Hellish Rebuke"],abyssal:[["Thaumaturgy","Poison Spray"],"Ray of Sickness"],chthonic:[["Thaumaturgy","Chill Touch"],"False Life"]},gnome:{forest:[["Minor Illusion"],"Speak with Animals"],rock:[["Mending","Prestidigitation"],null]}};
+/* every spell this hero can cast, with what powers it and any free castings */
+function book(s,c){
+  const L=new Map(),k=kitOf(s),top=["int","wis","cha"].reduce((x,y)=>c.M[y]>c.M[x]?y:x);
+  const put=(n,ab,free)=>{if(!has(MAGIC,n))return;const e=L.get(n)||{n,ab,free:[]};if(free)e.free.push(free);L.set(n,e)};
+  if(k?.cast){for(const n of[...s.cs.c,...always(s),...s.cs.l])put(n,k.cast,k.free?.[n])}
+  for(const n of s.spells.c)put(n,top);for(const n of s.spells.l)put(n,top,"spell");
+  const l=LINE[s.sp]?.[s.opt];if(l){l[0].forEach(n=>put(n,top));if(l[1])put(l[1],top,"sp1")}
+  return[...L.values()];
+}
+const spellMath=(e,c)=>{const own=e.ab===kitOf(S)?.cast,inn=own&&S.on.innate?1:0;return{mod:c.M[e.ab],hit:c.M[e.ab]+PB,dc:8+PB+c.M[e.ab]+inn,adv:inn}};
+/* fill a list up to n legal picks, keeping what's already chosen */
+const fillUp=(cur,list,n)=>{const v=[...new Set(cur)].filter(x=>list.includes(x)).slice(-n);for(const x of list)if(v.length<n&&!v.includes(x))v.push(x);return v};
+/* keep every choice legal after something earlier changes */
+function settle(s){
+  const k=kitOf(s);
+  if(k){
+    if(!k.styles)s.style=null;else if(!k.styles.includes(s.style))s.style=k.styles[0];
+    if(!s.scores)s.scores={...k.scores};
+    if(!k.opt)s.kopt=null;else if(!has(k.opt.opts,s.kopt))s.kopt=Object.keys(k.opt.opts)[0];
+    const al=always(s),free=l=>late(s,l.filter(x=>!al.includes(x)));
+    s.cs={c:k.can?fillUp(s.cs.c,free(k.can[1]),k.can[0]):[],l:k.spl?fillUp(s.cs.l,free(k.spl[1]),k.spl[0]):[]};
+    for(const f of["rage","sacred","innate","mage"])if(s.on[f]&&!(f==="mage"?s.cs.l.includes("Mage Armor"):k.tricks.some(t=>t.on===f||t.opts?.some(o=>o.on===f))))delete s.on[f];
+  }
+  if(s.sp){
+    const o=SP[s.sp].opts;
+    if(!o)s.opt=null;
+    else if(!has(o,s.opt)||s.opt===bgFeat(s))s.opt=Object.keys(o).find(k=>k!==bgFeat(s));
+    if(new Set(s.lang).size!==2)s.lang=[...SP[s.sp].lang];
+  }
+  if(s.bg){
+    const a=BG[s.bg].ab;
+    if(!s.boost||!a.includes(s.boost.a)||!a.includes(s.boost.b)||s.boost.a===s.boost.b)s.boost=bestBoost(s);
+    const taken=new Set(BG[s.bg].sk),gs=groups(s),pref=k?.pref||(k&&k.cls!=="fighter"?k.cs[1]:PREF);
+    for(const g of gs){
+      s.sk[g.k]=[...new Set(s.sk[g.k])].filter(x=>g.list.includes(x)&&!taken.has(x)).slice(-g.n);
+      s.sk[g.k].forEach(x=>taken.add(x));
+    }
+    for(const g of gs)for(const x of[...(g.k==="class"?pref:PREF),...g.list])
+      if(s.sk[g.k].length<g.n&&g.list.includes(x)&&!taken.has(x)){s.sk[g.k].push(x);taken.add(x)}
+    for(const k of["class","elf","any"])if(!gs.some(g=>g.k===k))s.sk[k]=[];
+    if(k?.ex){const own=[...taken],ok=exList(k,own);s.ex=fillUp(s.ex,[...k.ex[1].filter(x=>ok.includes(x)),...ok],k.ex[0])}else s.ex=[];
+    const m=SPELL[bgFeat(s)];
+    if(m){const known=[...s.cs.c,...always(s),...s.cs.l];for(const[g,n]of[["c",2],["l",1]]){
+      const all=late(s,Object.keys(m[g])),fresh=all.filter(x=>!known.includes(x));
+      s.spells[g]=fillUp(s.spells[g],fresh.length>=n?fresh:all,n);
+    }}else s.spells={c:[],l:[]};
+  }
+  const U=k?uses(s):{};for(const u in s.used)if(U[u])s.used[u]=Math.min(s.used[u],U[u].n);
+  if(s.done){const m=calc(s).hp;s.hp=s.hp==null?m:Math.max(0,Math.min(m,Math.floor(s.hp)))}
+}
+/* spells the species already gives: pick these last, and drop them when the species changes */
+const given=s=>(LINE[s.sp]?.[s.opt]||[]).flat().filter(Boolean),late=(s,l)=>{const g=given(s);return[...l.filter(x=>!g.includes(x)),...l.filter(x=>g.includes(x))]};
+const undouble=()=>{settle(S);const g=given(S);for(const o of[S.cs,S.spells])for(const k of["c","l"])o[k]=o[k].filter(x=>!g.includes(x))};
+const exList=(k,own)=>k.ex[2]?own.filter(x=>k.ex[1].includes(x)):own;
+/* the background boost that helps this class most */
+function bestBoost(s){
+  const ab=BG[s.bg].ab,p=kitOf(s)?.prio||ab,sc=s.scores||{},w=a=>{const i=p.indexOf(a);return i<0?1:[12,5,4][i]};let best=null,top=-1;
+  for(const a of ab)for(const b of ab)if(a!==b){const v=ab.reduce((t,x)=>{const n=(sc[x]||10)+(x===a?2:x===b?1:0);return t+w(x)*(m(n)+n*.01)},0);if(v>top+1e-9){top=v;best={a,b}}}
+  return best;
+}
+const m=v=>Math.floor((v-10)/2),sg=n=>n<0?"−"+-n:"+"+n;
+function calc(s){
+  const k=kitOf(s),base=s.scores||(k?k.scores:{str:10,dex:10,con:10,int:10,wis:10,cha:10}),v={...base},add={};
+  if(s.bg&&s.boost){const b=s.boost.even?Object.fromEntries(BG[s.bg].ab.map(a=>[a,1])):{[s.boost.a]:2,[s.boost.b]:1};for(const x in b){v[x]+=b[x];add[x]=b[x]}}
+  const M=Object.fromEntries(AB.map(a=>[a[0],m(v[a[0]])])),sp=SP[s.sp],hd=k?.hd||8;
+  const feats=featsOf(s),skills=new Set([...(s.bg?BG[s.bg].sk:[]),...s.sk.class,...s.sk.elf,...s.sk.any]);
+  const slow=!!k?.mail&&v.str<13;
+  const c={v,M,add,feats,skills,slow,hd,crit:k?.crit||20,saves:new Set(k?.saves||[]),
+    hp:hd+M.con+2*Math.max(1,hd/2+1+M.con)+(sp?.hp?LV:0)+(k?.hpx||0),
+    ac:(k?k.ac(M)+(s.on.mage&&k.cls==="wizard"?3:0):10)+(s.style==="defense"?1:0),
+    init:M.dex+(feats.includes("alert")?PB:0),
+    speed:(sp?(s.sp==="elf"&&s.opt==="wood"?35:sp.speed):30)+(k?.fast||0)-(slow?10:0),
+    dark:s.sp==="elf"&&s.opt==="drow"?120:sp?.dark,
+    dc:8+PB+M.con,cm:k?.cast?M[k.cast]:0,kdc:8+PB+M.wis};
+  c.sdc=8+PB+c.cm+(s.on.innate?1:0);
+  const fin=M.dex>=M.str?"dex":"str",rage=s.on.rage?2:0,sacred=s.on.sacred?Math.max(1,M.cha):0;
+  c.atk=(k?.wp||[]).map(([n,mast,o={}])=>{
+    const w=WPN[n],ab=k.dexy||w.ab==="fin"?fin:w.ab,md=M[ab];
+    const a={n,hit:md+PB+(w.ranged&&s.style==="archery"?2:0)+(n==="Longsword"?sacred:0),mod:(o.off&&s.style!=="twf"?Math.min(0,md):md)+(ab==="str"?rage:0),dice:w.d,type:w.ty,mast,ranged:w.ranged,dis:w.needs&&v[w.needs]<13};
+    a.desc=[mast?MAST[mast](a):"",o.note||"",w.x||""].filter(Boolean).join(" ");return a});
+  c.sk=n=>M[SK[n][0]]+(skills.has(n)?PB:k?.jack?1:0)+(s.ex.includes(n)?PB:0)+(k?.lore?.includes(n)?Math.max(1,M.wis):0);
+  c.main=c.atk[0];
+  if(k?.magic){const e=book(s,c).find(e=>e.ab===k.cast&&MAGIC[e.n][0]===0&&["atk","save"].includes(MAGIC[e.n][4]?.k));if(e)c.main={n:e.n,magic:e,hit:c.cm+PB}}
+  return c;
+}
+const dmg=a=>`${a.dice[0]}d${a.dice[1]}${a.mod?(a.mod>0?" + "+a.mod:" − "+-a.mod):""}`;
+const chance=(hit,ac)=>Math.max(5,Math.min(95,(21-(ac-hit))*5));
+/* everything with a limited number of uses */
+function uses(s){
+  const p=SP[s.sp],k=kitOf(s),u={},M=calc0(s);
+  for(const t of k?.tricks||[])if(t.n)u[t.k]={t:t.t,n:typeof t.n==="function"?t.n(M):t.n,short:t.r};
+  for(const l in k?.slots||{})u["s"+l]={t:`Level ${l} spell slot`,n:k.slots[l],short:k.pact?"all":null};
+  if(k?.cls==="ranger")u.mark={t:"Free Hunter's Mark",n:2};
+  if(k?.cls==="paladin")u.smite={t:"Free Divine Smite",n:1};
+  if(s.spells.l.length)u.spell={t:s.spells.l[0],n:1};
+  if(p?.use)u.sp1={t:p.use[0],n:p.use[1],short:p.use[2]?"all":null};
+  if(s.sp==="gnome"&&s.opt==="forest")u.sp1={t:"Free Speak with Animals",n:2};
+  if(p?.use2)u.sp2={t:p.use2[0],n:p.use2[1]};
+  return u;
+}
+const calc0=s=>{const v={...(s.scores||kitOf(s)?.scores)};if(s.bg&&s.boost){if(s.boost.even)BG[s.bg].ab.forEach(a=>v[a]++);else{v[s.boost.a]+=2;v[s.boost.b]++}}return Object.fromEntries(AB.map(a=>[a[0],m(v[a[0]])]))};
+
+/* ---------- Art ---------- */
+const GLYPH={
+ dragonborn:'<path d="M0-17C11-6 13 2 8 10 5 17-5 17-8 10-12 2-3 0 0-17Z"/>',
+ dwarf:'<path d="M-13-13H13V-2H-13ZM-3-2H3V16H-3Z"/>',
+ elf:'<path d="M0-17C15-6 13 9 0 14-13 9-15-6 0-17Z"/><path d="M0-9V18" stroke="#efe2c2" stroke-width="2"/>',
+ gnome:'<circle r="13" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="6.2 4"/><circle r="8.5" fill="none" stroke="currentColor" stroke-width="5"/>',
+ goliath:'<path d="M-18 13-6-12 1 2 7-5 18 13Z"/>',
+ halfling:'<circle cy="-8" r="6.5"/><circle cx="-7.500" cy="2" r="6.500"/><circle cx="7.500" cy="2" r="6.500"/><path d="M-1.500 0H1.500L4 16H0Z"/>',
+ human:'<path d="M0-16 4-5 16-5 6 2 10 14 0 7-10 14-6 2-16-5-4-5Z"/>',
+ orc:'<path d="M-14-11C-16 6-9 14-2 14-7 7-7 0-7-11ZM14-11C16 6 9 14 2 14 7 7 7 0 7-11Z"/>',
+ tiefling:'<path d="M-3 13C-19 9-19-8-11-16-11-6-7-1 0 4 7-1 11-6 11-16 19-8 19 9 3 13Z"/>'};
+const glyph=k=>`<svg viewBox="-20 -20 40 40" aria-hidden="true" fill="currentColor" style="color:var(--rubric)">${GLYPH[k]}</svg>`;
+const FIELD={
+ soldier:["#8e2418",'<path d="M66 0H84V240H66ZM116 0H134V240H116Z" fill="#e2c37c"/>'],
+ criminal:["#2d2730",'<path d="M0 30 40 0 220 190 180 230Z" fill="#6d5a74"/>'],
+ acolyte:["#27496b",'<path d="M88 0H112V240H88ZM0 92H200V116H0Z" fill="#dcc88f"/>'],
+ sage:["#285c4d",'<path d="M0 170 100 82 200 170V206L100 118 0 206Z" fill="#dfc988"/>']};
+const SHIELD="M20 22H180V122C180 178 132 212 100 228 68 212 20 178 20 122Z";
+const sword=(t,k)=>`<g transform="${t}"><path d="M-6-66 0-80 6-66V26H-6Z" fill="#f4ecd8" stroke="#2a1c12" stroke-width="2.500"/><path d="M0-70V22" stroke="#a69a80" stroke-width="1.500"/><path d="M-${k} 26H${k}V34H-${k}ZM-4 34H4V58H-4Z" fill="#c9962f" stroke="#2a1c12" stroke-width="2.500"/><circle cy="63" r="6.500" fill="#c9962f" stroke="#2a1c12" stroke-width="2.500"/></g>`;
+/* class emblems, drawn around 0,0 and about 140 tall: s steel, g gold, w wood */
+const EP=(d,f)=>`<path d="${d}" fill="${{s:"#f4ecd8",g:"#c9962f",w:"#8a5f36",r:"#b8402c",n:"#6f9150",v:"#7d5a94",d:"#2a1c12"}[f]||"none"}" stroke="#2a1c12" stroke-width="2.500" stroke-linejoin="round"/>`;
+const EMB={
+ heavy:sword("scale(1.080)",26),swift:sword("rotate(40) scale(.980)",17)+sword("rotate(-40) scale(.980)",17),
+ barbarian:EP("M-5-70H5V72H-5Z","w")+EP("M5-56C34-72 60-46 54-4 40-20 22-26 5-22ZM-5-56C-34-72-60-46-54-4-40-20-22-26-5-22Z","s"),
+ rogue:EP("M-54-54C-30-66-14-54 0-46 14-54 30-66 54-54 56-30 40-18 24-20 12-22 6-30 0-30-6-30-12-22-24-20-40-18-56-30-54-54Z","d")+'<path d="M-38-42Q-26-50-14-38-28-32-38-42ZM38-42Q26-50 14-38 28-32 38-42Z" fill="#f4ecd8"/>'+`<g transform="translate(0 26) rotate(180) scale(.62)">${sword("",20)}</g>`,
+ monk:EP("M-30 6V-40a7 7 0 0 1 14 0V-54a7 7 0 0 1 14 0V-60a7 7 0 0 1 14 0V-50a7 7 0 0 1 14 0V6L40-10a8 8 0 0 1 13 9L30 44C22 62-16 64-26 44Z","s")+'<path d="M-16-40V0M-2-54V0M12-50V0" stroke="#2a1c12" stroke-width="2.500"/><circle cx="2" cy="26" r="10" fill="#c9962f" stroke="#2a1c12" stroke-width="2.500"/>',
+ paladin:`<circle r="44" cy="-14" fill="none" stroke="#2a1c12" stroke-width="13"/><circle r="44" cy="-14" fill="none" stroke="#c9962f" stroke-width="8"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M-5-52 0-68 5-52Z" transform="translate(0 -14) rotate(${a})" fill="#c9962f" stroke="#2a1c12" stroke-width="2"/>`).join("")}${sword("translate(0 6)",22)}`,
+ ranger:EP("M-20-66C46-46 46 46-20 66L-16 56C26 38 26-38-16-56Z","w")+'<path d="M-18-61V61" stroke="#2a1c12" stroke-width="2"/>'+EP("M-52-3H42V-12L66 0 42 12V3H-52Z","s")+EP("M-62-12H-46L-36 0-46 12H-62L-52 0Z","r"),
+ cleric:[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a})">${EP("M-8-30 0-68 8-30Z","g")}</g>`).join("")+'<circle r="29" fill="#f4ecd8" stroke="#2a1c12" stroke-width="2.500"/><path d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" fill="#b8402c"/>',
+ bard:EP("M-6-68H6V-4H-6ZM-14-74H14V-60H-14Z","w")+EP("M0-14C20-14 26 4 24 14 44 24 40 66 0 66-40 66-44 24-24 14-26 4-20-14 0-14Z","g")+'<circle cy="22" r="11" fill="#2a1c12"/><path d="M-3-60V50M3-60V50" stroke="#f4ecd8" stroke-width="1.800"/><path d="M-14 50H14" stroke="#2a1c12" stroke-width="5"/>',
+ sorcerer:EP("M4-72C10-42 46-26 44 18 42 50 20 66 0 66-22 66-44 50-44 16-44-4-30-16-26-34-16-26-12-18-10-8 2-24 8-46 4-72Z","r")+EP("M2-10C8 8 24 16 22 36 20 52 10 58 0 58-12 58-24 50-22 34-20 22-12 18-10 8-4 12-2 16 0 20 4 10 4 0 2-10Z","g"),
+ warlock:EP("M-64 0C-34-42 34-42 64 0 34 42-34 42-64 0Z","s")+'<circle r="26" fill="#7d5a94" stroke="#2a1c12" stroke-width="2.500"/><path d="M0-23C10-8 10 8 0 23-10 8-10-8 0-23Z" fill="#2a1c12"/><path d="M-40-40-50-60M0-48V-70M40-40 50-60M-40 40-50 60M0 48V70M40 40 50 60" stroke="#c9962f" stroke-width="6"/>',
+ wizard:EP("M-62 2C-40-10-16-8 0 4 16-8 40-10 62 2V52C40 42 16 44 0 56-16 44-40 42-62 52Z","s")+'<path d="M0 4V56M-50 14Q-28 6-12 14M-50 28Q-28 20-12 28M50 14Q28 6 12 14M50 28Q28 20 12 28" fill="none" stroke="#2a1c12" stroke-width="2.500"/>'+EP("M0-74 8-48 34-48 13-32 21-6 0-22-21-6-13-32-34-48-8-48Z","g"),
+ druid:EP("M0-72C52-40 48 24 0 50-48 24-52-40 0-72Z","n")+'<path d="M0-56V72M0-24 24-38M0-24-24-38M0 4 30-12M0 4-30-12M0 28 20 16M0 28-20 16" stroke="#2a1c12" stroke-width="3" fill="none"/>'};
+const emblem=k=>`<svg viewBox="-80 -80 160 160" aria-hidden="true">${EMB[k]||EMB.heavy}</svg>`;
+function crest(s){
+  const f=FIELD[s.bg],id="c"+Math.random().toString(36).slice(2,8);
+  return`<svg class="crest" viewBox="0 -16 200 262" role="img" aria-label="Your hero's crest, which fills in as you choose"><defs><clipPath id="${id}"><path d="${SHIELD}"/></clipPath></defs>
+  <g clip-path="url(#${id})">${f?`<path d="${SHIELD}" fill="${f[0]}"/>${f[1]}`:'<path d="'+SHIELD+'" fill="#f3e8cc"/>'}</g>
+  <path d="${SHIELD}" fill="none" stroke="#2a1c12" stroke-width="${f?5:2.5}" ${f?"":'stroke-dasharray="8 7"'}/>
+  ${s.kit?`<g transform="translate(100 130)">${EMB[s.kit]}</g>`:'<path d="M100 62V190M78 162H122" stroke="#b59d6d" stroke-width="2.500" stroke-dasharray="6 6"/>'}
+  <circle cx="100" cy="16" r="27" fill="${s.sp?"#e2c37c":"#ecdfc0"}" stroke="#2a1c12" stroke-width="${s.sp?4:2.5}" ${s.sp?"":'stroke-dasharray="6 6"'}/>
+  ${s.sp?`<g transform="translate(100 16)" fill="#2a1c12" style="color:#2a1c12">${GLYPH[s.sp]}</g>`:""}</svg>`;
+}
+const seal=k=>`<svg class="seal ${justPicked===k?"new":""}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 25 5 31 5 33 11 38 15 36 21 37 27 31 30 28 36 21 35 15 38 11 33 5 31 5 25 2 19 6 14 7 8 13 7Z" fill="#8e2418"/><path d="M12 20 18 26 28 14" fill="none" stroke="#fbf3df" stroke-width="3.500"/></svg>`;
+const d20=(n="20",cls="")=>`<svg class="d20 ${cls}" viewBox="0 0 120 120" aria-hidden="true"><polygon class="o" points="60,4 110,32 110,88 60,116 10,88 10,32" fill="#8e2418" stroke="#2a1c12" stroke-width="3"/><path d="M60 24 94 82H26ZM60 4V24M110 32 60 24 10 32 26 82 10 88M110 32 94 82 110 88M26 82 60 116 94 82" fill="none" stroke="#e0a894" stroke-width="1.500"/><text x="60" y="73">${n}</text></svg>`;
+const gruk=`<svg class="gruk" viewBox="0 0 150 130" role="img" aria-label="Gruk, a scowling goblin"><path d="M42 62 2 34 38 88ZM108 62 148 34 112 88Z" fill="#5d7a3a" stroke="#2a1c12" stroke-width="3"/><path d="M75 18C108 18 116 46 112 74 108 104 92 122 75 122 58 122 42 104 38 74 34 46 42 18 75 18Z" fill="#76964a" stroke="#2a1c12" stroke-width="3"/><path d="M48 50 68 60M102 50 82 60" stroke="#2a1c12" stroke-width="5"/><circle cx="59" cy="67" r="6.500" fill="#f2d24c" stroke="#2a1c12" stroke-width="2"/><circle cx="91" cy="67" r="6.500" fill="#f2d24c" stroke="#2a1c12" stroke-width="2"/><circle cx="60" cy="67" r="2"/><circle cx="90" cy="67" r="2"/><path d="M75 68 68 84H82Z" fill="#5d7a3a"/><path d="M54 98Q75 88 96 98" fill="none" stroke="#2a1c12" stroke-width="4"/><path d="M61 95 64 84 68 93ZM89 95 86 84 82 93Z" fill="#fbf3df" stroke="#2a1c12" stroke-width="1.500"/><path d="M42 40Q75-8 108 40Q75 28 42 40Z" fill="#7a5a38" stroke="#2a1c12" stroke-width="3"/></svg>`;
+const bridgeArt=`<svg class="scene" viewBox="0 0 820 250" role="img" aria-label="A goblin stands at the far end of a sagging rope bridge over a canyon"><rect width="820" height="250" fill="#d9b978"/><circle cx="610" cy="62" r="34" fill="#f3e3b4"/><path d="M0 130 120 62 210 118 330 48 460 122 590 76 700 128 820 70V250H0Z" fill="#b98f5b"/><path d="M190 250 230 180 320 212 420 186 520 220 610 184 640 250Z" fill="#8f6741"/><path d="M0 128H190L206 160 184 196 200 250H0ZM820 128H628L612 162 636 200 620 250H820Z" fill="#4a3323"/><path d="M186 92Q408 196 634 92M190 130Q408 226 630 130" fill="none" stroke="#2a1c12" stroke-width="4"/><path d="M190 137Q408 233 630 137" fill="none" stroke="#6d4a2c" stroke-width="11" stroke-dasharray="13 6"/><path d="M190 84V132M630 84V132" stroke="#2a1c12" stroke-width="8"/><g transform="translate(662 74) scale(.38)"><path d="M48 118H102L114 160H36Z" fill="#7a5a38"/><path d="M42 62 2 34 38 88ZM108 62 148 34 112 88Z" fill="#5d7a3a"/><ellipse cx="75" cy="72" rx="38" ry="50" fill="#76964a"/><circle cx="59" cy="67" r="8" fill="#f2d24c"/><circle cx="91" cy="67" r="8" fill="#f2d24c"/><path d="M46 48 68 60M104 48 82 60" stroke="#2a1c12" stroke-width="7"/></g><g fill="#2a1c12"><circle cx="138" cy="74" r="10"/><path d="M124 88H152L157 130H119Z"/><path d="M160 58 165 58 153 120 148 119Z"/></g></svg>`;
+
+/* ---------- Views ---------- */
+const STEPS=[["class","Class"],["background","Background"],["species","Species"],["scores","Scores"],["training","Training"],["persona","Persona"],["review","Review"]];
+const need=()=>!S.kit?"class":!S.bg?"background":!S.sp?"species":null;
+const reachable=v=>{const i=STEPS.findIndex(s=>s[0]===v),n=need();return !n||i<=STEPS.findIndex(s=>s[0]===n)};
+function storyLine(s){
+  const b='<span class="blank" aria-label="not chosen yet"></span>',sp=SP[s.sp];
+  return`<b>${esc(s.name)||"Your hero"}</b> is ${sp?sp.art+" <b>"+sp.story+"</b>":"a "+b} who was once a ${s.bg?"<b>"+BG[s.bg].story+"</b>":b}, and now fights with ${s.kit?"<b>"+KIT[s.kit].story+"</b>":b}.`;
+}
+function journal(){
+  const c=calc(S);
+  return`<aside class="journal" aria-label="Your hero so far">${crest(S)}<p class="story" id="story">${storyLine(S)}</p><div class="vit">${S.kit?`<span><strong>${c.hp}</strong>${T("hp","hit points")}</span><span><strong>${c.ac}</strong>${T("ac","armor")}</span>`:""}</div></aside>`;
+}
+const choice=(act,k,on,nm,body,fit,g="")=>`<button class="choice" data-act="${act}" data-v="${k}" aria-pressed="${on}"><span class="nm">${g}${nm}</span><span>${body}</span>${fit?`<span class="fit">${fit}</span>`:""}${on?seal(k):""}</button>`;
+const h1=t=>`<h1 tabindex="-1" id="h">${t}</h1>`;
+const V={
+ home(){
+  const hs=heroes(),d=draft();
+  return`<div class="home"><div>${h1("First Adventure")}<p class="lede">Never played Dungeons &amp; Dragons? Good. Answer a few questions and you'll walk away with a hero, and you'll know how to play them.</p>
+  <div class="row"><button class="btn" data-act="start">${d?"Start a new hero":"Build my hero"}</button>${d?'<button class="btn" data-act="resume">Carry on with my hero</button>':""}<button class="btn plain" data-act="go" data-v="premade">Use a ready-made hero</button></div>
+  <p><button class="link" data-act="go" data-v="bridge">What even is D&amp;D? Try one roll</button></p></div>${crest({kit:"swift",bg:"soldier",sp:"dragonborn"})}</div>
+  <section class="saved"><h2>Your heroes</h2>${hs.length?`<ul>${hs.map(h=>`<li><span><b>${esc(h.name)||"Unnamed hero"}</b>, ${SP[h.sp].n} ${clsOf(h).n}</span><button class="btn plain sm" data-act="open" data-v="${h.id}">Open sheet</button><button class="link" data-act="del" data-v="${h.id}">Delete</button></li>`).join("")}</ul>`:"<p class=soft>Heroes you finish are kept here, in this browser.</p>"}<button class="link" data-act="go" data-v="load">Load a hero from a link, code or file</button></section>`},
+ bridge(){return`<div class="bridge">${h1("The goblin on the bridge")}${bridgeArt}
+  <p class="dropcap">You're halfway to town when you find a goblin on the far side of a rope bridge, sawing at the ropes with a rusty knife. He grins at you. The bridge sways.</p>
+  <p>That's how D&amp;D works. The ${T("dm","Dungeon Master")} describes what's happening, and then asks one question:</p><h2>What do you do?</h2>
+  <div class="choices" style="margin-top:.8rem">${[["leap","Sprint and leap across","Uses Strength. You're strong: +5"],["talk","Talk him out of it","Uses Charisma. You're alright: +1"],["throw","Throw a rock at the knife","Uses Dexterity. You're quick: +3"]].map(x=>`<button class="choice" data-act="roll" data-v="${x[0]}"><span class="nm">${x[1]}</span><span>${x[2]}</span></button>`).join("")}</div>
+  <div class="rollbox"><div id="die">${d20("?")}</div><div id="out" aria-live="polite"><p>Pick one to roll the ${T("d20","d20")}. You need a total of 12 or more.</p></div></div>
+  <div id="after" hidden><p><b>That's the whole game.</b> You say what you try, the DM decides how hard it is, and a die decides how it goes. Your character sheet just tells you what number to add.</p><button class="btn" data-act="start">Build my hero</button></div></div>`},
+ premade(){
+  const i=preSel,card=x=>{const p=PRE[x][0],cl=CLS[KIT[x].cls];return choice("pre",x,i===x,p.name,`<b>${SP[p.sp].n} ${cl.n}.</b> ${PRE[x][1]}`,cl.diff,emblem(x))};
+  const det=()=>{const p=clean(PREMADE(i)),c=calc(p),[,,who,turn]=PRE[i],mine=heroes().find(h=>h.premade&&h.kit===i),nm=p.name.split(" ")[0];
+   return`<div class="detail pre" id="pred"><div>${crest(p)}</div><div><h3>${p.name}, ${SP[p.sp].n} ${clsOf(p).n}</h3><p>${who}</p><p>“${p.quirk}”</p><p><b>On your turn:</b> ${turn}</p><p class="soft">${c.hp} hit points, ${c.ac} armor. Best at ${Object.keys(SK).sort((a,b)=>c.sk(b)-c.sk(a)).slice(0,3).join(", ")}.</p><div class="row"><button class="btn" data-act="premade" data-v="${i}">Play as ${nm}</button>${mine?`<button class="btn plain" data-act="open" data-v="${mine.id}">Open my saved ${esc(mine.name)||"hero"}</button>`:""}</div></div></div>`};
+  return`${h1("Ready-made heroes")}<p class="lede">Pick whoever sounds fun and play right away. You can still change their name and personality.</p>
+  ${CLSG.map(([t,l])=>{const ks=l.map(x=>CLS[x].kits[0]);return`<section class="clsg"><h2>${t}</h2><div class="choices duo">${ks.map(card).join("")}</div>${ks.includes(i)?det():""}</section>`}).join("")}`},
+ class(){
+  const k=kitOf(S),cl=clsOf(S);
+  const det=()=>`<div class="detail" id="cld"><h3>What you get as a level 3 ${cl.n}</h3>${cl.kits.length>1?`<p><b>First, how do you like to fight?</b></p><div class="chips">${cl.kits.map(i=>`<button class="chip" data-act="kit" data-v="${i}" aria-pressed="${S.kit===i}">${KIT[i].n}<br><span class="small">${KIT[i].pitch}</span></button>`).join("")}</div>`:""}<ul>${k.gets.map(t=>`<li>${fx(t)}</li>`).join("")}</ul><p class="soft">Your kit: ${k.gear.join(", ")}.</p></div>`;
+  return`${h1("What do you do in a fight?")}<p class="lede">Your class is your job in the group. It decides how you fight and most of your abilities.</p>
+  <p class="why"><b>Why it matters:</b> this is the biggest choice you'll make. Not sure? Fighter, Barbarian and Rogue are the simplest to learn. Magic users have more to choose from each turn.</p>
+  ${CLSG.map(([t,l])=>`<section class="clsg"><h2>${t}</h2><div class="choices">${l.map(i=>choice("cls",i,k?.cls===i,CLS[i].n,CLS[i].line,CLS[i].diff,emblem(i))).join("")}</div>${l.includes(k?.cls)?det():""}</section>`).join("")}`},
+ background(){
+  const b=BG[S.bg];
+  return`${h1("Who were you before all this?")}<p class="lede">Nobody is born an adventurer. Your background is the life you left behind.</p>
+  <p class="why"><b>Why it matters:</b> it gives you two skills, one talent and a boost to your ability scores.</p>
+  <div class="choices">${Object.entries(BG).map(([i,x])=>choice("bg",i,S.bg===i,x.n,x.pitch,{0:`Best fit for a ${clsOf(S).n}`,1:"Also a good fit"}[kitOf(S).bgs.indexOf(i)])).join("")}</div>
+  ${b?`<div class="detail"><h3>From your days as a ${b.story}</h3><ul><li><b>Skills:</b> ${b.sk.map(x=>`${x} (${SK[x][1]})`).join(" and ")}</li><li><b>${FEAT[b.feat][0]}:</b> ${FEAT[b.feat][1]}</li><li><b>Boosts:</b> ${b.ab.map(a=>ABN[a]).join(", ")}</li></ul></div>`:""}`},
+ species(){
+  const p=SP[S.sp],dc=calc(S).dc;
+  return`${h1("What are you?")}<p class="lede">Elf, orc, or someone with a tail? Pick whoever you'd most enjoy being.</p>
+  <p class="why"><b>Why it matters:</b> each species has a few special abilities, but none is a wrong choice for a ${clsOf(S).n}. Go with your gut.</p>
+  <div class="choices">${Object.entries(SP).map(([i,x])=>choice("sp",i,S.sp===i,x.n,x.pitch,x.fit,glyph(i))).join("")}</div>
+  ${p?`<div class="detail" id="spd"><h3>What ${p.art} ${p.story} can do</h3><ul>${p.traits.map(t=>`<li>${t.replace("{dc}",dc)}</li>`).join("")}${p.dark?`<li><b>Darkvision:</b> see in the dark up to ${calc(S).dark} feet.</li>`:""}</ul>${p.opts?`<h3>${p.label}</h3><div class="chips">${Object.entries(p.opts).filter(([i])=>i!==bgFeat(S)).map(([i,x])=>`<button class="chip" data-act="opt" data-v="${i}" aria-pressed="${S.opt===i}">${x[0]}</button>`).join("")}</div><p>${p.opts[S.opt][1]}.</p>`:""}</div>`:""}`},
+ scores(){
+  const c=calc(S),b=BG[S.bg],a=c.main,k=kitOf(S);
+  return`${h1("What are you good at?")}<p class="lede">Six numbers describe your hero. We've already set them up well for a ${k.n||clsOf(S).n}, so you can move straight on.</p>
+  <p class="why"><b>Why it matters:</b> the number in red is your ${T("mod","modifier")}. It's what you add to the d20, so it's the one you'll use.</p>
+  <div class="odds" aria-live="polite"><span><strong>${a.dis?Math.round(chance(a.hit,13)**2/100):chance(a.hit,13)}%</strong>${c.main.magic?"chance your magic hits a typical foe":"chance to hit a typical foe"}${a.dis?" (disadvantage)":""}</span><span><strong>${c.hp}</strong>hit points</span><span><strong>${c.ac}</strong>armor</span></div>
+  ${c.slow?`<p role="alert"><b>Careful:</b> chain mail needs 13 Strength. Below that you're 10 feet slower.</p>`:""}
+  <p>${swapFrom?`Now tap the score to trade with <b>${ABN[swapFrom]}</b>.`:"Want to change something? Tap two scores to trade them."}</p>
+  <div class="scores">${AB.map(([k,n,w])=>`<button class="score" data-act="swap" data-v="${k}" aria-pressed="${swapFrom===k}"><span class="nm">${n}</span><span class="what">${w}</span><span class="num">${c.v[k]}${c.add[k]?` <span class="bonus">(+${c.add[k]})</span>`:""}</span><span class="mod">${sg(c.M[k])}</span></button>`).join("")}</div>
+  <button class="link" data-act="resetscores">Go back to the suggested scores</button>
+  <div class="block"><h2>Your ${b.n} boost</h2><p>Your background raises some scores. These are already counted above, marked in green.</p>
+  <div class="bg2"><label>+2 to<br><select data-ch="ba" ${S.boost.even?"disabled":""}>${b.ab.map(x=>`<option value="${x}" ${S.boost.a===x?"selected":""}>${ABN[x]}</option>`).join("")}</select></label><label>+1 to<br><select data-ch="bb" ${S.boost.even?"disabled":""}>${b.ab.map(x=>`<option value="${x}" ${S.boost.b===x?"selected":""}>${ABN[x]}</option>`).join("")}</select></label></div>
+  <button class="chip" data-act="even" aria-pressed="${!!S.boost.even}">Or +1 to all three</button></div>`},
+ training(){
+  const bs=BG[S.bg].sk,ms=SPELL[bgFeat(S)],k=kitOf(S),cl=clsOf(S),al=always(S);
+  const pick=(act,x,on,dis,desc)=>`<button class="chip" data-act="${act}" data-v="${x}" aria-pressed="${on}" ${dis?"disabled":""}>${x}<br><span class="small">${dis?"already have it":desc}</span></button>`;
+  const owned=new Set([...bs,...S.sk.class,...S.sk.elf,...S.sk.any]);
+  const note=g=>`<p class="small swapped" aria-live="polite">${swapped?.g===g?`Traded out ${swapped.t}.`:""}</p>`;
+  const spells=(l,act,cur)=>`<div class="chips">${l.map(x=>pick(act,x,cur.includes(x),al.includes(x),MAGIC[x][3])).join("")}</div>`;
+  const kn=new Set([...S.cs.c,...al,...S.cs.l]);
+  return`${h1("What have you trained for?")}<p class="lede">We've picked good options for you, so you can move straight on. Tap a different one to trade it in.</p>
+  <p class="why"><b>Why it matters:</b> when you roll for something you're trained in, you add an extra +2, your ${T("prof","proficiency bonus")}.</p>
+  ${k.styles?.length>1?`<h2>Fighting style</h2><div class="chips">${k.styles.map(x=>`<button class="chip" data-act="style" data-v="${x}" aria-pressed="${S.style===x}">${STYLE[x][0]}</button>`).join("")}</div><p>${STYLE[S.style][1]}</p>`:""}
+  ${k.opt?`<div class="${k.styles?.length>1?"block":""}"><h2>${k.opt.label}</h2><div class="chips">${Object.entries(k.opt.opts).map(([i,x])=>`<button class="chip" data-act="kopt" data-v="${i}" aria-pressed="${S.kopt===i}">${x[0]}</button>`).join("")}</div><p>${k.opt.spells?"Gives you these spells for free: ":""}${k.opt.opts[S.kopt][1]}</p></div>`:""}
+  <div class="block"><h2>Skills</h2><p>Being a ${BG[S.bg].story} already taught you <b>${bs.join("</b> and <b>")}</b>.</p>
+  ${groups(S).map(g=>`<h3>${g.label}</h3>${note(g.k)}<div class="chips">${g.list.map(x=>pick("sk-"+g.k,x,S.sk[g.k].includes(x),owned.has(x)&&!S.sk[g.k].includes(x),SK[x][1])).join("")}</div>`).join("")}
+  ${k.ex?`<h3>Your best ${k.ex[0]>1?"two skills":"skill"}</h3><p>${T("exp","Expertise")} adds another +2 to ${k.ex[0]>1?"these":"this"}.</p>${note("ex")}<div class="chips">${exList(k,[...owned]).map(x=>pick("ex",x,S.ex.includes(x),false,SK[x][1])).join("")}</div>`:""}</div>
+  ${k.spl?`<div class="block"><h2>${cl.n} magic</h2><p>${k.book?`Your ${T("book","spellbook")} holds all 12 of the bigger spells below. These are the six you have ready.`:"We've picked a starter set that covers most situations."}</p>
+  ${spellsOpen?"":`${k.can?`<p>${T("cantrip","Small spells")}, as often as you like: <b>${S.cs.c.join("</b>, <b>")}</b>.</p>`:""}<p>Big spells, which use up a ${T("slot","spell slot")}: <b>${[...al.filter(x=>MAGIC[x][0]),...S.cs.l].join("</b>, <b>")}</b>.</p>`}
+  <button class="btn plain sm" data-act="spellsopen" aria-expanded="${spellsOpen}">${spellsOpen?"Hide the full list":"Look at or change my spells"}</button>${spellsOpen?`
+  ${k.can?`<h3>Small spells: ${k.can[0]}</h3><p>Called ${T("cantrip","cantrips")}. Use them as often as you like.</p>${note("c")}${spells(k.can[1],"cs-c",S.cs.c)}`:""}
+  <h3>Big spells: ${k.spl[0]}</h3><p>Each one uses up a ${T("slot","spell slot")}.${al.length?` You also always have <b>${al.filter(x=>MAGIC[x][0]).join("</b>, <b>")}</b>.`:""}</p>${note("l")}${[1,2].map(v=>{const l=k.spl[1].filter(x=>MAGIC[x][0]===v);return l.length?`${k.slots[2]?`<h4>Level ${v}${v===2?", stronger":""}</h4>`:""}${spells(l,"cs-l",S.cs.l)}`:""}).join("")}`:""}</div>`:""}
+  ${ms?`<div class="block"><h2>${k.spl?"Extra magic from your background":"A little magic"}</h2><p>Your background taught you a few spells.</p><h3>Two small spells, use them any time</h3>${note("mc")}<div class="chips">${Object.entries(ms.c).map(([x,d])=>pick("spell-c",x,S.spells.c.includes(x),kn.has(x)&&!S.spells.c.includes(x),d)).join("")}</div><h3>One big spell, once per long rest</h3><div class="chips">${Object.entries(ms.l).map(([x,d])=>pick("spell-l",x,S.spells.l.includes(x),kn.has(x)&&!S.spells.l.includes(x),d)).join("")}</div></div>`:""}
+  <div class="block"><h2>What's in your pack</h2><p>${[...k.gear,...BG[S.bg].gear].join(", ")}, and ${k.gp+BG[S.bg].gp} gold pieces.</p></div>`},
+ persona(){
+  return`${h1("Who are you, really?")}<p class="lede">The numbers are done. This is the part your friends will remember.</p>
+  <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" data-in="name" maxlength="40" value="${esc(S.name)}" autocomplete="off"><button class="link" data-act="rname">Suggest a name</button></div>
+  <div class="field"><label for="f-quirk">One odd thing about you</label><input type="text" id="f-quirk" data-in="quirk" maxlength="160" value="${esc(S.quirk)}" autocomplete="off"><button class="link" data-act="rquirk">Give me an idea</button></div>
+  <div class="field"><label for="f-goal">You went adventuring to…</label><input type="text" id="f-goal" data-in="goal" maxlength="160" value="${esc(S.goal)}" autocomplete="off"><button class="link" data-act="rgoal">Give me an idea</button></div>
+  <details class="field"><summary>Optional: moral compass and languages</summary><p class="soft">Alignment is a loose guide to how you act. Good helps others, evil helps itself. Lawful follows rules, chaotic follows impulses.</p><label>Alignment<br><select data-ch="align">${ALIGN.map(a=>`<option ${S.align===a?"selected":""}>${a}</option>`).join("")}</select></label><p>You speak Common, plus two more:</p><div class="bg2">${[0,1].map(i=>`<select data-ch="lang${i}" aria-label="Extra language ${i+1}">${LANG.map(l=>`<option ${S.lang[i]===l?"selected":""} ${S.lang[1-i]===l?"disabled":""}>${l}</option>`).join("")}</select>`).join("")}</div></details>`},
+ review(){
+  const c=calc(S),r=(k,t,v)=>`<div class="power"><div class="hd"><h3>${t}</h3><button class="link" data-act="go" data-v="${k}">Change</button></div><p>${v}</p></div>`;
+  return`${h1("Meet "+(esc(S.name)||"your hero"))}<p class="lede">Check it over. Nothing is locked in.</p>
+  ${r("class",clsOf(S).n,(kitOf(S).n?kitOf(S).n+", ":"")+kitOf(S).sub+" subclass, level 3")}
+  ${r("background",BG[S.bg].n,FEAT[bgFeat(S)][0])}
+  ${r("species",SP[S.sp].n,S.opt?SP[S.sp].opts[S.opt][0]:SP[S.sp].pitch)}
+  ${r("scores","Ability scores",AB.map(([k,n])=>`${n} ${c.v[k]}`).join(", "))}
+  ${r("training","Training",(S.style?STYLE[S.style][0]+". ":"")+"Skills: "+[...c.skills].join(", ")+(book(S,c).length?". Spells: "+book(S,c).map(e=>e.n).join(", "):""))}
+  ${r("persona","Persona",[S.quirk,S.goal&&"Went adventuring to "+S.goal].filter(Boolean).map(esc).join(" ")||"No quirks yet. Mysterious.")}`},
+ load(){return`${h1("Load a hero")}<p class="lede">Paste a hero link or hero code that you or a friend copied.</p><div class="field"><label for="code">Hero link or code</label><textarea id="code" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn" data-act="loadcode">Load this hero</button><button class="btn plain" data-act="import">Use a backup file instead</button></div>`},
+ sheet(){
+  const c=calc(S),sp=SP[S.sp],b=BG[S.bg],U=uses(S),app=dice==="app"&&!paper,k=kitOf(S),cl=clsOf(S),B=book(S,c);
+  const say2=t=>fx(typeof t==="function"?t(c):t||"");
+  const dots=key=>{const u=U[key],n=S.used[key]||0;return`<span class="pips">${Array.from({length:u.n},(_,i)=>`<button class="pip" data-act="pip" data-v="${key}" data-i="${i}" aria-pressed="${i>=u.n-n}" aria-label="${u.t}, use ${i+1} of ${u.n}${i>=u.n-n?", spent":""}"><i></i></button>`).join("")}</span>`};
+  const btn=(key,oi,off,t="Use")=>`<button class="btn sm no-print" data-act="use" data-v="${key}" data-i="${oi}" ${off?"disabled":""}>${t}</button>`;
+  const pw=(t,d,extra="")=>`<div class="power"><div class="hd"><h3>${t}</h3>${extra}</div><p>${d}</p></div>`;
+  const tracked=(key,t,d)=>pw(t,d,dots(key)+btn(key,"",left(key)<1,left(key)<1?"Used up":"Use"));
+  const trick=t=>{
+    const on=t.on&&S.on[t.on]?`<button class="btn plain sm no-print" data-act="off" data-v="${t.on}">End it</button>`:"";
+    const head=t.n?(t.unit?`<span><b>${paper?"____":left(t.k)}</b> of ${U[t.k].n} ${t.unit}</span>`:dots(t.k)):"";
+    const go=t.adv?(app?`<button class="btn sm no-print" data-act="adv" data-v="1">${t.adv}</button>`:""):t.opts?"":t.n?on||btn(t.k,"",left(t.k)<1||(t.need&&!t.need(S)),left(t.k)<1?"Used up":"Use"):t.roll&&app?btn(t.k,"",false,"Roll"):"";
+    return`<div class="power ${on?"lit":""}"><div class="hd"><h3>${t.t}</h3>${head}${go}</div><p>${say2(t.d)}</p>${(t.opts||[]).map((o,i)=>{const act=o.on&&S.on[o.on];return`<div class="opt ${act?"lit":""}"><div><b>${o.t}</b>${o.cost>1&&!t.unit?` <span class="soft">(costs ${o.cost})</span>`:""}${o.d?`<br><span class="small">${say2(o.d)}</span>`:""}</div>${act?`<button class="btn plain sm no-print" data-act="off" data-v="${o.on}">End it</button>`:btn(t.k,i,left(t.k)<(o.cost||1)||(o.need&&!o.need(S)))}</div>`}).join("")}${t.k==="wild"?paper?FORMS.replace("<details>","<details open>"):FORMS:""}</div>`};
+  const sum=n=>`d20 ${n<0?"−":"+"} ${Math.abs(n)}`;
+  const rollable=(v,name,n,on)=>app?`<button class="rollrow ${on?"p":""}" data-act="rr" data-v="${v}"><span>${name}</span><b>${sg(n)}</b></button>`:`<div class="rollrow ${on?"p":""}"><span>${name}</span><b>${sg(n)}</b></div>`;
+  /* one line of numbers for a spell */
+  const math=e=>{const g=MAGIC[e.n],o=g[4]||{},q=spellMath(e,c),up=k.pact&&g[0]===1&&!e.free.some(x=>left(x)>0)?o.up||0:0,n=o.d&&(o.d[0]+up)+"d"+o.d[1],half=o.half||(k.potent&&!g[0]);
+    return o.k==="atk"?`<b>${sum(q.hit)}</b> to hit, then <b>${dmg({dice:[o.d[0]+up,o.d[1]],mod:spellMod(e,c)})}</b> ${o.ty}${o.rays?`, ${o.rays} times`:""}${half?", or half on a miss":""}`:o.k==="save"?`${SV[o.sv]} save, DC <b>${q.dc}</b>, or take <b>${n}</b> ${o.ty}${half?" (half if they pass)":""}`:o.k==="eff"?`${SV[o.sv]} save, DC <b>${q.dc}</b>, to resist`:o.k==="heal"?`Heals <b>${n}${o.nomod||!c.M[e.ab]?"":` ${c.M[e.ab]<0?"−":"+"} ${Math.abs(c.M[e.ab])}`}</b>${k.life&&e.ab===k.cast?`, plus ${2+g[0]}`:""}`:o.k==="auto"?`<b>${n}${o.plus?" + "+o.plus:""}</b> ${o.ty}, no roll to hit`:o.k==="thp"?`<b>${n} + ${o.plus}</b> temporary hit points`:""};
+  const when={a:"Action",b:"Bonus action",r:"Reaction",o:"Outside a fight"};
+  const card=e=>{const g=MAGIC[e.n],o=g[4]||{},p=g[0]?payFor(e):1,fr=g[0]?e.free.reduce((t,x)=>t+left(x),0):0,on=o.on&&S.on[o.on]&&k.cls==="wizard",m=math(e);
+    return`<div class="atk ${on?"lit":""}"><div><h3>${e.n}</h3>${m?`<p>${m}</p>`:""}<p class="small soft">${g[3]}${e.n==="Eldritch Blast"&&k.blast?" You can push the target back 10 feet.":""}${{Self:"",Touch:" Range: touch."}[g[2]]??` Range: ${g[2]}.`}${o.conc?` ${T("conc","Concentration")}.`:""}${fr?` <b>${fr} free casting${fr>1?"s":""}${paper?" per long rest":" left"}.</b>`:""}</p></div>${on?`<button class="btn plain sm no-print" data-act="off" data-v="${o.on}">End it</button>`:g[0]||(app&&o.k)?`<button class="btn sm no-print" data-act="cast" data-v="${e.n}" ${p?"":"disabled"} aria-label="Cast ${e.n}">${p?"Cast":"No slots"}</button>`:""}</div>`};
+  const zap0=B.filter(e=>!MAGIC[e.n][0]&&["atk","save"].includes(MAGIC[e.n][4]?.k)),small=B.filter(e=>!MAGIC[e.n][0]&&!zap0.includes(e)),bigs=B.filter(e=>MAGIC[e.n][0]);
+  const weapon=(x,i)=>`<div class="atk"><div><h3>${x.n}</h3><p><b>${sum(x.hit)}</b> to hit, then <b>${dmg(x)}</b> ${x.type}</p><p class="small soft">${x.mast?T("mastery",x.mast)+": ":""}${x.desc}${x.dis?" You have disadvantage with this weapon.":""}</p></div>${app?`<button class="btn no-print" data-act="rr" data-v="atk:${i}" aria-label="Attack with ${x.n}">Attack</button>`:""}</div>`;
+  const slots=Object.keys(k.slots||{});
+  const giftText={sp1:S.sp==="goliath"?sp.opts[S.opt][1]+".":S.sp==="human"?"Spend it to reroll any die you just rolled.":S.sp==="orc"?"Bonus action. Dash, and gain 2 temporary hit points.":S.sp==="dragonborn"?`Replaces an attack. Breathe ${sp.opts[S.opt][0].toLowerCase()} in a 15-foot cone or 30-foot line. Those caught make a Dexterity save against DC ${c.dc}, taking 1d10 damage, or half if they succeed.`:"Bonus action. Feel movement through stone within 60 feet for 10 minutes."};
+  const ownSp1=U.sp1&&!LINE[S.sp];
+  const hasLeft=k.tricks.length||ownSp1||U.sp2;
+  const passive=[...(k.passive||[]),...(k.opt&&!k.opt.spells?[k.opt.opts[S.kopt]]:[]),...(S.style?[[STYLE[S.style][0],STYLE[S.style][1]+(["defense","archery"].includes(S.style)?" Already added.":"")]]:[])];
+  const kn=B.map(e=>e.n),langs=[...S.lang,...LANG.filter(l=>!S.lang.includes(l)&&l!=="Common Sign Language").slice(0,k.xl||0)];
+  const advs=[k.champ&&"You have advantage on Athletics.",k.cls==="barbarian"&&"You have advantage on Dexterity saves.",S.on.rage&&"Rage gives you advantage on Strength checks and saves.",k.mail&&"Chain mail is noisy, so you have disadvantage on Stealth."].filter(Boolean).join(" ");
+  const spellSec=B.length>zap0.length?`<section class="sec"><h2>${k.spl?"Your spells":"A little magic"}</h2>
+   ${slots.length?`<div class="slots">${slots.map(l=>`<div><span>${T("slot",`Level ${l} slots`)}</span>${dots("s"+l)}</div>`).join("")}</div><p class="small soft">${k.pact?"Your slots come back on a short rest, and every spell is cast at level 2 strength.":(paper?"Cross off a circle each time you use one.":"Filled dots are slots you have left.")+" A level 1 spell can use a level 2 slot if you run out."} Only one slot per turn.</p>`:""}
+   ${["a","b","r","o"].map(w=>{const l=bigs.filter(e=>MAGIC[e.n][1]===w);return l.length?`<h3 class="when">${w==="r"?"When it isn't your turn":when[w]}</h3>${l.map(card).join("")}`:""}).join("")}
+   ${small.length?`<h3 class="when">Small magic, any time</h3>${small.map(card).join("")}`:""}</section>`:"";
+  return`<div class="sheethead">${crest(S)}<div>${h1(esc(S.name)||"Unnamed hero")}<p>Level 3 ${sp.n} ${cl.n} (${k.sub}), ${b.n}</p><button class="link jump no-print" data-act="jump">Share, print or practice</button></div></div>
+  <div class="row actions"><button class="btn" data-act="share">${canLink?"Copy my hero link":"Copy my hero code"}</button><button class="btn plain" data-act="go" data-v="fight">Practice fight</button><button class="btn plain" data-act="edit">${S.premade?"Change name":"Change my hero"}</button>${framed?"":'<button class="btn plain" data-act="print">Print</button><button class="link" data-act="backup">Save a backup file</button>'}</div>
+  <section class="vitals" aria-label="Vital numbers"><div class="v hp">${T("hp","Hit points")}<strong><span class="no-print">${S.hp} / ${c.hp}</span><span class="print-only">____ / ${c.hp}</span></strong><div class="hpbar"><i style="width:${S.hp/c.hp*100}%"></i></div><div class="hpctl"><input type="number" id="amt" min="1" max="99" value="1" aria-label="Amount"><button class="btn sm" data-act="hurt">Take damage</button><button class="btn plain sm" data-act="heal">Heal</button></div>${S.hp===0?'<p role="alert"><b>You\'re down.</b> Each turn you roll a death saving throw. Tell the DM and yell for a healer.</p>':""}</div>
+  <div class="v">${T("ac","Armor")}<strong>${c.ac}</strong></div><div class="v">${T("speed","Speed")}<strong>${c.speed}</strong><span class="small">feet</span></div><div class="v">${T("init","Initiative")}<strong>${sg(c.init)}</strong>${app?'<button class="link no-print" data-act="rr" data-v="init">Roll it</button>':k.champ?`<span class="small">${T("adv","advantage")}</span>`:""}</div></section>
+  <div class="tabs no-print" role="tablist"><button role="tab" id="t-turn" aria-controls="p-turn" aria-selected="${tab==="turn"}" data-act="tab" data-v="turn">My turn</button><button role="tab" id="t-more" aria-controls="p-more" aria-selected="${tab==="more"}" data-act="tab" data-v="more">Everything else</button></div>
+  <div class="dicebar no-print"><div role="group" aria-label="Dice"><button class="chip" data-act="dice" data-v="app" aria-pressed="${app}">Roll in the app</button> <button class="chip" data-act="dice" data-v="real" aria-pressed="${!app}">I have real dice</button></div>${app?`<div role="group" aria-label="Next d20 roll"><span class="soft">Next roll: </span>${[["0","Normal"],["1","Advantage"],["-1","Disadvantage"]].map(x=>`<button class="chip" data-act="adv" data-v="${x[0]}" aria-pressed="${adv===+x[0]}">${x[1]}</button>`).join(" ")}</div>`:""}</div>
+  <div class="panel" role="tabpanel" id="p-turn" aria-labelledby="t-turn" ${tab==="turn"?"":"hidden"}><div class="cols"><div>
+   <section class="sec"><h2>Take one action</h2><p>${k.magic?`Usually a spell. These cost nothing, so use them every turn.`:`Usually an attack. ${k.actNote||""}`}</p>
+   ${k.magic?zap0.map(card).join("")+c.atk.map(weapon).join(""):c.atk.map(weapon).join("")+zap0.map(card).join("")}
+   <p><b>Or instead:</b> Dash to move again, Dodge to be harder to hit, or Help a friend.</p></section>
+   ${paper?"":spellSec}</div>
+   <div><section class="sec"><h2>Move</h2><p>Up to <b>${c.speed} feet</b>. You can split it before and after your action.</p></section>
+   ${hasLeft?`<section class="sec"><h2>Special tricks</h2><p class="small soft">${paper?"Cross off a circle each time you use one.":"Filled dots are uses you have left."}</p>${k.tricks.map(trick).join("")}
+   ${ownSp1?tracked("sp1",sp.use[0],giftText.sp1):""}${U.sp2?tracked("sp2",sp.use2[0],"When you'd drop to 0 hit points, drop to 1 instead."):""}</section>`:""}
+   <section class="sec"><h2>When it isn't your turn</h2><p>If an enemy walks away from you, use your ${T("reaction","reaction")} to hit it once as it leaves.</p></section>${paper?spellSec:""}</div></div>
+   <p class="lede">Got a better idea? Kick a table over, swing on a chandelier. Tell the DM, and they'll say what to roll.</p></div>
+  <div class="panel" role="tabpanel" id="p-more" aria-labelledby="t-more" ${tab==="more"?"":"hidden"}><div class="cols"><div>
+   <section class="sec"><h2>The DM asked for a roll</h2><p>${app?"Tap the one they named.":"Roll a d20 and add the number."} Diamonds mark what you're trained in.</p><h3>Skills</h3><div class="rolls">${Object.keys(SK).map(x=>rollable("chk:"+x,x+(S.ex.includes(x)?" <small>(expert)</small>":""),c.sk(x),c.skills.has(x))).join("")}</div>
+   <p class="small soft">${advs} ${T("pp","Passive Perception")}: ${10+c.sk("Perception")}.</p>
+   <h3>${T("save","Saving throws")}</h3><div class="rolls">${AB.map(([x,n])=>rollable("save:"+x,n,c.M[x]+(c.saves.has(x)?PB:0),c.saves.has(x))).join("")}</div>
+   <h3>Plain ability checks</h3><div class="rolls">${AB.map(([x,n])=>rollable("abl:"+x,`${n} <small>(score ${c.v[x]})</small>`,c.M[x])).join("")}</div></section></div>
+   <div><section class="sec"><h2>Always on</h2><p class="soft small">You don't need to activate these.</p>
+   ${passive.map(([t,d])=>pw(t,say2(d))).join("")}
+   ${k.book?pw("Also in your spellbook",k.spl[1].filter(x=>!kn.includes(x)).join(", ")+". You can swap these in after a long rest."):""}
+   ${c.feats.map(f=>pw(FEAT[f][0],FEAT[f][1]+(f==="alert"?" The +2 is already added.":""))).join("")}
+   ${pw(`${sp.n} traits`,sp.traits.map(t=>t.replace("{dc}",c.dc)).join("<br>")+(S.opt?`<br><b>${sp.opts[S.opt][0]}:</b> ${sp.opts[S.opt][1]}.`:"")+(c.dark?`<br><b>Darkvision:</b> ${c.dark} feet.`:""))}</section>
+   <section class="sec no-print"><h2>Rest</h2><p>During a ${T("short","short rest")}, spend Hit Dice to heal. You have <b>${LV-(S.used.hd||0)} of 3</b> left.</p><div class="row"><button class="btn plain sm" data-act="hitdie" ${(S.used.hd||0)>=LV||S.hp>=c.hp?"disabled":""}>Spend a Hit Die</button><button class="btn plain sm" data-act="short">Finish short rest</button></div><p id="restmsg" aria-live="polite">${esc(restMsg)}</p><details><summary>Sleeping overnight?</summary><p>A ${T("long","long rest")} restores everything.</p><button class="btn plain sm" data-act="long">Finish long rest</button></details></section>
+   <section class="sec"><h2>Gear</h2><p>${[...k.gear,...b.gear].join(", ")}.</p><p><b>${k.gp+b.gp}</b> gold pieces. Tool training: ${b.tool}.</p></section>
+   <section class="sec"><h2>Who you are</h2><p>${storyLine(S)}</p>${S.quirk?`<p>“${esc(S.quirk)}”</p>`:""}${S.goal?`<p>Went adventuring to ${esc(S.goal)}.</p>`:""}<p class="small soft">${S.align}. Speaks ${["Common",...langs,...(k.secret||[])].join(", ")}. ${sp.small?"Small":"Medium"} size. Proficiency bonus +2.</p></section>
+   <section class="sec"><h2><label for="note">Notes</label></h2>${paper?`<div class="notebox">${esc(S.note)}</div>`:`<textarea id="note" data-in="note" maxlength="2000">${esc(S.note)}</textarea>`}</section></div></div></div>`},
+ fight(){
+  const c=calc(S);if(!F)F=newFight(c);const k=kitOf(S);
+  return`${h1("Practice fight")}${F.started?"":`<p class="lede">Gruk the goblin wants a fight. This is just for practice, so nothing here affects your sheet.</p>`}
+  <div class="arena"><div><h2>${esc(S.name)||"You"}</h2><div class="hpbar"><i style="width:${F.hp/c.hp*100}%"></i></div><p>${F.hp} of ${c.hp} hit points<br>Armor ${c.ac}</p>${F.started&&!F.over?`<p>${F.act?`<b>${F.act} action${F.act>1?"s":""}</b> left`:"Action used"}<br>${F.bonus?"<b>Bonus action</b> ready":"Bonus action used"}</p>`:""}</div><div class="foe">${gruk}<h2>Gruk</h2><div class="hpbar"><i style="width:${F.foe/gruksHp()*100}%"></i></div><p>${F.foe} of ${gruksHp()} hit points<br>Armor ${GA}</p></div></div>
+  <div class="coach">${coach(c)}</div>
+  <div class="row">${F.over?`<button class="btn" data-act="refight">Fight again</button><button class="btn plain" data-act="go" data-v="sheet">Back to my sheet</button>`:!F.started?'<button class="btn" data-act="f" data-v="init">Roll Initiative</button>':`<button class="btn" data-act="f" data-v="atk" ${F.busy||!F.act?"disabled":""}>${c.main.magic?"Cast "+c.main.n:k.swing||"Attack with "+c.main.n}</button>${moves(c).map(x=>`<button class="btn plain" data-act="f" data-v="${x.id}" ${F.busy||x.off?"disabled":""}>${x.t}</button>`).join("")}<button class="btn plain" data-act="f" data-v="end" ${F.busy?"disabled":""}>End turn</button>`}</div>
+  <div class="rollbox"><div id="die">${d20(F.die||"?",F.crit?"crit":"")}</div><ol class="log" aria-live="polite" style="flex:1;margin:0">${F.log.slice(0,6).map(l=>`<li class="${l.big?"big":""}">${l.t}</li>`).join("")}</ol></div>`}
+};
+let restMsg="",swapped=null,spellsOpen=false,preSel=null,paper=false;
+
+/* ---------- Practice fight ---------- */
+/* Gruk has fewer hit points against magic users, so sticking to small spells can still win */
+const GA=13,gruksHp=()=>kitOf(S).magic?18:32,r=n=>1+Math.floor(Math.random()*n);let F=null;
+const newFight=c=>{const f={hp:c.hp,foe:gruksHp(),act:1,bonus:1,left:{},slots:{...(kitOf(S).slots||{})},started:false,over:false,busy:false,vex:false,savage:false,log:[],die:null,crit:false};for(const k in MV)f.left[k]=MV[k].n?.(c)??99;return f};
+/* fight buttons: c = what it costs (a action, b bonus action, f free) */
+const MV={
+ wind:{t:"Second Wind",c:"b",n:()=>2,ok:(f,c)=>f.hp<c.hp,go(f,c){const x=Math.min(c.hp-f.hp,r(10)+LV);f.hp+=x;say(`You catch your breath and heal ${x}.`)}},
+ surge:{t:"Action Surge",c:"f",n:()=>1,go(f){f.act++;say("You push past your limits and gain another action!",true)}},
+ rage:{t:"Rage",c:"b",n:()=>1,ok:f=>!f.rage,go(f){f.rage=true;say("You roar. You're hitting harder and recklessly now, and Gruk's knife barely hurts.",true)}},
+ aim:{t:"Steady Aim",c:"b",ok:f=>f.act&&!f.vex,go(f){f.vex=true;say("You hold still and find the gap in his armor. Your next attack has advantage.")}},
+ punch:{t:"Free punch",c:"b",ok:f=>!f.act,go:(f,c)=>strike(c.atk[1],f)},
+ flurry:{t:"Flurry of Blows",c:"b",n:()=>3,ok:f=>!f.act,async go(f,c){await strike(c.atk[1],f);if(F!==f||f.over)return;render(true);await strike(c.atk[1],f)}},
+ smite:{t:"Divine Smite",c:"b",n:()=>4,ok:f=>f.hit,go(f){const x=total(roll(f.crit2?4:2,8));f.foe=Math.max(0,f.foe-x);f.hit=false;say(`Holy light tears through Gruk for ${x} damage!`,true);won(f)}},
+ lay:{t:"Lay on Hands",c:"b",n:()=>1,ok:(f,c)=>f.hp<c.hp,go(f,c){const x=Math.min(15,c.hp-f.hp);f.hp+=x;say(`Warm light closes your wounds. You heal ${x}.`)}},
+ mark:{t:"Hunter's Mark",c:"b",n:()=>1,go(f){f.mark=1;say("Gruk is your prey now. Every hit deals 1d6 extra.")}},
+ hex:{t:"Hex",c:"b",n:()=>1,ok:f=>slotFor(f.slots,1)&&!f.cast,has:c=>book(S,c).some(e=>e.n==="Hex"),go(f){f.slots[slotFor(f.slots,1)]--;f.cast=true;f.mark=2;say("You curse Gruk. Every hit deals 1d6 extra.")}},
+ innate:{t:"Innate Sorcery",c:"b",n:()=>1,go(f){f.innate=true;say("Your blood ignites. Your spell attacks have advantage now.",true)}}};
+const slotFor=(o,lv)=>[1,2].find(l=>l>=lv&&(o[l]||0)>0)||0;
+/* a caster's best blast and best heal, from the spells they really know */
+function bigSpells(c){
+  const k=kitOf(S);if(!k.magic)return{};const L=book(S,c).filter(e=>e.ab===k.cast).map(e=>e.n);
+  return{blast:["Scorching Ray","Guiding Bolt","Chromatic Orb","Magic Missile","Shatter","Dissonant Whispers","Burning Hands","Moonbeam","Ray of Sickness","Thunderwave","Inflict Wounds"].find(n=>L.includes(n)&&!(k.cls==="wizard"&&n==="Scorching Ray"&&L.includes("Magic Missile"))),heal:["Healing Word","Cure Wounds"].find(n=>L.includes(n))};
+}
+function moves(c){
+  const f=F,k=kitOf(S),b=bigSpells(c),cost={a:"act",b:"bonus"},L=[];
+  for(const id of k.moves){const x=MV[id];if(x.has&&!x.has(c))continue;L.push({id,t:x.t+(x.n&&f.left[id]>0?` (${f.left[id]})`:""),off:f.left[id]<1||(cost[x.c]&&!f[cost[x.c]])||(x.ok&&!x.ok(f,c))})}
+  for(const id of["blast","heal"]){const n=b[id];if(!n)continue;const lv=MAGIC[n][0],s=slotFor(f.slots,lv),t=MAGIC[n][1];L.push({id,t:n+(s?` (${Object.entries(f.slots).reduce((x,[l,y])=>x+(l>=lv?y:0),0)})`:""),off:!s||f.cast||!f[cost[t]]||(id==="heal"&&f.hp>=c.hp)})}
+  return L;
+}
+function coach(c){
+  const k=kitOf(S),b=bigSpells(c),L=moves(c),can=id=>L.some(x=>x.id===id&&!x.off),heal=can("wind")?"Second Wind":can("lay")?"Lay on Hands":can("heal")?b.heal:null;
+  if(F.over)return F.foe<=0?"<b>You won.</b> You just used Initiative, attack rolls, damage and Armor Class. That's most of what you need for your first session.":"<b>Gruk got you this time.</b> In a real game your friends would be rushing over to help. Try again, and use your special buttons earlier.";
+  if(!F.started)return"Every fight starts with Initiative, a roll to see who goes first."+(k.champ?" Champions roll two d20s and keep the better one.":"");
+  if(heal&&F.hp<c.hp*.6)return`You're hurt. ${heal} would help, and it only costs a ${MAGIC[heal]?.[1]==="a"?"action":"bonus action"}.`.replace("a action","your action");
+  if(F.act>1)return"Two actions! Attack twice before you end your turn.";
+  if(F.act&&!F.tipped&&k.tip)return k.tip;
+  if(F.act&&can("blast"))return`Ready for something bigger? ${b.blast} uses up a spell slot, but it hits much harder.`;
+  if(F.act)return c.main.magic&&MAGIC[c.main.n][4].k==="save"?`Your turn. Use your action. This time Gruk rolls, and he needs ${spellMath(c.main.magic,c).dc} or more to resist your magic.`:`Your turn. Use your action to attack. You need a total of ${GA} or more to hit Gruk's armor.`;
+  if(can("smite"))return"You hit! Pour holy light into the wound with Divine Smite.";
+  if(can("flurry"))return"Action used, but your fists are quick. Throw a free punch, or spend a Focus Point to throw two.";
+  if(can("surge"))return"Action used. Want another one right now? That's what Action Surge is for. Otherwise, end your turn.";
+  return"Nothing left you need to spend. End your turn and brace yourself.";
+}
+const say=(t,big)=>F.log.unshift({t,big});
+const won=f=>{if(f.foe<=0&&!f.over){f.over=true;say("Gruk drops his knife and flees into the canyon.",true)}};
+function d(adv){let x=r(20);const luck=y=>y===1&&S.sp==="halfling"?r(20):y;x=luck(x);if(adv>0)x=Math.max(x,luck(r(20)));if(adv<0)x=Math.min(x,luck(r(20)));return x}
+const roll=(n,s)=>Array.from({length:n},()=>r(s));
+const rollDice=(a,crit)=>roll(a.dice[0]*(crit?2:1),a.dice[1]).map(x=>S.style==="gwf"&&a.n==="Greatsword"?Math.max(3,x):x);
+const total=l=>l.reduce((x,y)=>x+y,0);
+function rollDmg(a,crit){
+  const once=()=>total(rollDice(a,crit));let t=once();if(!a.magic&&calc(S).feats.includes("savage")&&!F.savage){F.savage=true;t=Math.max(t,once())}
+  return Math.max(0,t+a.mod);
+}
+const still=matchMedia("(prefers-reduced-motion:reduce)");
+async function tumble(n,crit,where="#die"){
+  const e=$(where);if(!e)return;if(where==="#die")e.scrollIntoView({block:"nearest",behavior:still.matches?"auto":"smooth"});
+  if(!still.matches){e.innerHTML=d20("","spin");const x=e.querySelector("text");for(let i=0;i<9;i++){x.textContent=r(20);await new Promise(z=>setTimeout(z,70))}}
+  if(e.isConnected)e.innerHTML=d20(n,crit?"crit":"");
+}
+async function strike(a,f){
+  const c=calc(S),k=kitOf(S),up=f.vex||(f.rage&&!a.ranged)||(a.magic&&f.innate),n=d((up?1:0)-(a.dis?1:0));f.vex=false;
+  await tumble(n,n>=c.crit);if(F!==f)return;
+  const big=n>=c.crit;f.die=n;f.crit=big;
+  const tot=n+a.hit,sum=`${n} ${a.hit<0?"−":"+"} ${Math.abs(a.hit)} = ${tot}`;
+  if(big||(n!==1&&tot>=GA)){
+    let x=rollDmg(a,big);const got=[],plus=(t,q,s)=>{x+=total(roll(q*(big?2:1),s));got.push(t)};
+    if(f.rage&&!a.magic){x+=2;if(!f.frenzy){f.frenzy=true;plus("Frenzy",2,6)}}
+    if(k.cls==="rogue"&&up&&!a.dis&&!f.sneak){f.sneak=true;plus("Sneak Attack",2,6)}
+    if(f.mark)plus(f.mark===2?"Hex":"Hunter's Mark",1,6);
+    if(k.cls==="ranger"&&S.kopt==="colossus"&&f.foe<gruksHp()&&!f.col){f.col=true;plus("Colossus Slayer",1,8)}
+    f.foe=Math.max(0,f.foe-x);f.hit=!a.magic;f.crit2=big;
+    say((big?`Critical hit! ${a.n} for ${x} damage.`:`${a.n} hits for ${x} damage. You rolled ${sum}${up&&!a.dis?", with advantage":""}.`)+(got.length?` That includes ${got.join(" and ")}.`:""),big);
+    if((a.mast==="Vex"||a.vex)&&x>0)f.vex=true;if(a.mast==="Sap")f.foeDis=true;
+  }else{
+    let t=`${a.n} misses. You rolled ${sum}, and needed ${GA}.`;
+    if(a.mast==="Graze"&&a.mod>0){f.foe=Math.max(0,f.foe-a.mod);t+=` Graze still deals ${a.mod} damage.`}
+    if(a.half){const x=Math.floor(rollDmg(a)/2);f.foe=Math.max(0,f.foe-x);t+=` Potent Cantrip still deals ${x} damage.`}
+    say(t);
+  }
+  won(f);
+}
+/* cast a damaging spell at Gruk */
+async function zap(e,f,lv){
+  const c=calc(S),g=MAGIC[e.n],o=g[4],q=spellMath(e,c),n=o.d[0]+(o.up||0)*Math.max(0,lv-g[0]),half=kitOf(S).potent&&g[0]===0;
+  if(o.k==="atk"){
+    for(let i=0;i<(o.rays||1);i++){await strike({n:e.n,hit:q.hit,mod:spellMod(e,c),dice:[n,o.d[1]],magic:1,half,vex:o.vex},f);if(F!==f||f.over)return;if(i+1<(o.rays||1))render(true)}
+  }else if(o.k==="auto"){const x=total(roll(n,o.d[1]))+(o.each?n:0);f.foe=Math.max(0,f.foe-x);say(`${e.n} strikes for ${x} damage. No roll needed.`)}
+  else{
+    const s=r(20),t=s+1;await tumble(s);if(F!==f)return;f.die=s;f.crit=false;const x=total(roll(n,o.d[1])),ok=t>=q.dc,y=ok?(o.half||half?Math.floor(x/2):0):x;f.foe=Math.max(0,f.foe-y);
+    if(!ok&&o.dis)f.foeDis=true;
+    say(ok?`Gruk rolls ${t} against your ${q.dc} and resists ${e.n}.${y?` He still takes ${y}.`:""}`:`Gruk rolls ${t} against your ${q.dc}. ${e.n} hits him for ${y} damage.${o.dis?" He's rattled, so his next attack has disadvantage.":""}`);
+  }
+  won(f);
+}
+const spellMod=(e,c)=>(MAGIC[e.n][4]?.m?c.M[e.ab]:0)+(e.n==="Eldritch Blast"&&kitOf(S).blast?c.M.cha:0);
+async function foeTurn(f){
+  const c=calc(S),up=(f.rage?1:0)-(f.foeDis?1:0);let n=r(20);if(up)n=Math[up>0?"max":"min"](n,r(20));f.foeDis=false;await tumble(n,n===20);if(F!==f)return;
+  f.die=n;f.crit=n===20;const tot=n+4;
+  if(n===20||(n!==1&&tot>=c.ac)){let x=r(6)+2+(n===20?r(6):0);if(f.rage)x=Math.floor(x/2);f.hp-=x;
+    if(f.hp<=0&&S.sp==="orc"&&!f.relent){f.relent=true;f.hp=1;say(`Gruk hits for ${x}, but Relentless Endurance keeps you standing with 1 hit point!`,true)}
+    else{f.hp=Math.max(0,f.hp);say(`Gruk hits you for ${x} damage. He rolled ${tot} against your armor of ${c.ac}.${f.rage?" Rage halved it.":""}`)}
+    if(f.hp<=0){f.over=true;say("You're down.",true)}
+  }else say(`Gruk swings and misses. He rolled ${tot} against your armor of ${c.ac}.`);
+  f.act=1;f.bonus=1;f.savage=f.cast=f.hit=f.sneak=f.frenzy=f.col=f.nick=false;
+}
+async function fight(what){
+  const f=F,c=calc(S);if(!f||f.busy)return;const mv=moves(c).find(x=>x.id===what);if(mv?.off)return;f.busy=true;
+  document.querySelectorAll('[data-act="f"]').forEach(b=>b.disabled=true);
+  if(what==="init"){const n=d(kitOf(S).champ?1:0),me=n+c.init,g=r(20)+2;await tumble(n);if(F!==f)return;f.die=n;f.started=true;say(me>=g?`You go first, ${me} to ${g}.`:`Gruk is faster, ${g} to ${me}.`,true);if(me<g){render(true);await new Promise(z=>setTimeout(z,600));if(F!==f)return;await foeTurn(f)}}
+  else if(what==="atk"){if(f.act){f.act--;f.tipped=true;if(c.main.magic)await zap(c.main.magic,f,0);else await strike(c.main,f);if(F!==f)return;if(S.kit==="swift"&&!f.over&&!f.nick){f.nick=true;render(true);await strike(c.atk[1],f)}}}
+  else if(what==="end")await foeTurn(f);
+  else if(what==="blast"||what==="heal"){
+    const n=bigSpells(c)[what],e=book(S,c).find(x=>x.n===n),g=MAGIC[n],l=slotFor(f.slots,g[0]);f.slots[l]--;f.cast=true;f[g[1]==="a"?"act":"bonus"]--;f.tipped=true;
+    if(what==="blast")await zap(e,f,l);else{const x=Math.min(c.hp-f.hp,total(roll(g[4].d[0]+g[4].up*(l-1),g[4].d[1]))+c.cm+(kitOf(S).life?2+l:0));f.hp+=x;say(`${n} heals you for ${x}.`)}
+  }else if(mv){const x=MV[what];if(x.n)f.left[what]--;if(x.c==="b")f.bonus=0;f.tipped=true;await x.go(f,c)}
+  if(F!==f)return;f.busy=false;if(view==="fight")render(true);
+}
+
+/* ---------- Rolling from the sheet ---------- */
+function tray(o){
+  const e=$("#tray");e.hidden=!o;
+  e.innerHTML=o?`<div><span id="tdie">${o.die?d20(o.die,o.crit?"crit":""):""}</span><div class="msg"><p class="sum">${o.t}</p><p>${o.p||""}</p></div><div class="row">${o.b||""}<button class="btn plain sm" data-act="closetray">Close</button></div></div>`:"";
+}
+const tb=(act,t,v="",i="")=>`<button class="btn sm" data-act="${act}" data-v="${v}" data-i="${i}">${t}</button>`;
+/* cur = the attack being resolved, from the d20 to the last damage die */
+let cur=null;
+function rollSheet(v){
+  const i=v.indexOf(":"),kind=i<0?v:v.slice(0,i),k=v.slice(i+1),c=calc(S),kt=kitOf(S);let up=0,down=0;
+  if(kind==="atk"){const a=c.atk[k];cur={a};return rollD20(a.n,a.hit,a.dis?-1:0,a)}
+  if(kind==="init")return rollD20("Initiative",c.init,kt.champ?1:0);
+  if(kind==="chk"){if(k==="Athletics"&&(kt.champ||S.on.rage))up=1;if(k==="Stealth"&&kt.mail)down=1;return rollD20(k,c.sk(k),up-down)}
+  if(kind==="save"){if((k==="dex"&&kt.cls==="barbarian")||(k==="str"&&S.on.rage)||(S.sp==="gnome"&&["int","wis","cha"].includes(k)))up=1;return rollD20(ABN[k]+" save",c.M[k]+(c.saves.has(k)?PB:0),up)}
+  return rollD20(ABN[k]+" check",c.M[k],k==="str"&&S.on.rage?1:0);
+}
+async function rollD20(name,mod,lean,a){
+  const me=++rollNo,crit=a&&!a.magic?calc(S).crit:20,up=adv===1||lean>0,down=adv===-1||lean<0,net=(up?1:0)-(down?1:0),n=d(net);
+  if(adv){adv=0;render(true)}
+  tray({die:" ",t:name,p:"Rolling…"});await tumble(n,a&&n>=crit,"#tdie");if(me!==rollNo||view!=="sheet")return;
+  const sum=`You rolled ${n} ${mod<0?"−":"+"} ${Math.abs(mod)}${net>0?", with advantage":net<0?", with disadvantage":""}.`;
+  const miss=a?.mast==="Graze"&&a.mod>0?` Even on a miss, Graze deals ${a.mod}.`:"",mb=(a?.half?tb("dm","It missed: half damage","half"):"")+(a?.left?tb("ray",`Next ray (${a.left} left)`):"");
+  if(!a)tray({die:n,t:`${name}: ${n+mod}`,p:sum+" Tell the DM your total."});
+  else if(n===1)tray({die:n,t:`${name}: miss`,p:"A 1 on the die always misses."+miss,b:mb});
+  else tray({die:n,crit:n>=crit,t:n>=crit?"Critical hit!":`${name}: ${n+mod} to hit`,p:n>=crit?"That hits, and you roll double the damage dice.":sum+` Ask the DM if ${n+mod} hits.`+miss,b:tb("dm",n>=crit?"Roll damage":"It hit, roll damage",n>=crit?"crit":"hit")+(n>=crit?"":mb)});
+}
+/* extra damage you might add to a hit */
+function extras(a){
+  const c=calc(S),k=kitOf(S),w=!a.magic,know=n=>book(S,c).find(e=>e.n===n),L=[];
+  if(k.cls==="rogue"&&w&&a.n!=="Unarmed strike")L.push({id:"sneak",t:"Sneak Attack",d:[2,6]});
+  if(S.on.rage&&w)L.push({id:"frenzy",t:"Frenzy, if reckless",d:[2,6]});
+  if(k.cls==="ranger"&&S.kopt==="colossus"&&w)L.push({id:"col",t:"Already hurt",d:[1,8]});
+  if(know("Hunter's Mark"))L.push({id:"mark",t:"Marked target",d:[1,6]});
+  if(know("Hex"))L.push({id:"hex",t:"Hexed target",d:[1,6]});
+  if(w&&!a.ranged&&know("Divine Smite")){const p=payFor(know("Divine Smite"));if(p)L.push({id:"smite",t:"Divine Smite",d:[2+Math.max(0,p.lv-1),8],pay:p})}
+  return L;
+}
+function hitDamage(mode){
+  if(!cur)return;const a=cur.a;rollNo++;Object.assign(cur,{crit:mode==="crit",half:mode==="half",l:rollDice(a,mode==="crit"),add:[],done:[]});
+  /* Sorcerous Burst: each 8 adds a die, up to the casting bonus */
+  if(a.n==="Sorcerous Burst"){let more=Math.max(0,calc(S).cm),i=0;while(i<cur.l.length&&more>0){if(cur.l[i]===8){cur.l.push(r(8));more--}i++}}
+  showHit();
+}
+function showHit(note=""){
+  const a=cur.a,base=Math.max(0,total(cur.l)+a.mod),sum=cur.half?Math.floor(base/2):base+total(cur.add.map(x=>x.x));
+  const math=`${cur.l.join(" + ")}${a.mod?(a.mod<0?" − ":" + ")+Math.abs(a.mod):""}${cur.half?", halved":""}${cur.add.map(x=>` + ${x.x} (${x.t})`).join("")}`;
+  const m={Vex:" Your next attack on this target has advantage.",Sap:" The target has disadvantage on its next attack.",Slow:" The target is 10 feet slower until your next turn.",Cleave:" If a second enemy is right beside them, attack that one too."}[a.mast]||"";
+  let b="";if(!cur.half){b=extras(a).filter(x=>!cur.done.includes(x.id)).map(x=>tb("add",`${x.t}: +${x.d[0]}d${x.d[1]}`,x.id)).join("");if(!a.magic&&calc(S).feats.includes("savage")&&!cur.done.includes("sav"))b+=tb("add","Savage Attacker: try again","sav")}
+  if(a.left)b+=tb("ray",`Next ray (${a.left} left)`);
+  const two=a.n==="Chromatic Orb"&&new Set(cur.l).size<cur.l.length?" Two dice match, so it leaps to another enemy. Attack again.":"";
+  tray({t:`${sum} ${a.type} damage`,p:`${math}.${note}${m}${two}`,b});
+}
+function addExtra(id){
+  if(!cur?.l||cur.done.includes(id))return;
+  if(id==="sav"){cur.done.push(id);const l=rollDice(cur.a,cur.crit),x=total(l),y=total(cur.l);if(x>y)cur.l=l;return showHit(x>y?" The second try was better.":` The second try was only ${x}, so your first roll stands.`)}
+  const e=extras(cur.a).find(x=>x.id===id);if(!e)return;if(e.pay){S.used[e.pay.k]=(S.used[e.pay.k]||0)+1;upd()}
+  cur.done.push(id);cur.add.push({t:e.t.split(",")[0],x:total(roll(e.d[0]*(cur.crit?2:1),e.d[1]))});showHit();
+}
+const left=(k)=>{const u=uses(S)[k];return u?u.n-(S.used[k]||0):0};
+/* what a casting will use: a free one first, then the smallest slot that fits */
+function payFor(e){
+  const lv=MAGIC[e.n][0];for(const k of e.free)if(left(k)>0)return{k,lv,free:1};
+  for(const l of[1,2])if(l>=lv&&left("s"+l)>0)return{k:"s"+l,lv:l};
+  return null;
+}
+const SV={str:"Strength",dex:"Dexterity",con:"Constitution",wis:"Wisdom"};
+const healed=x=>tb("healme","That was me, heal me",x);
+function castSpell(n){
+  const c=calc(S),e=book(S,c).find(x=>x.n===n);if(!e)return;const g=MAGIC[n],o=g[4]||{},q=spellMath(e,c),app=dice==="app";let lv=0,tail="";
+  if(g[0]){const p=payFor(e);if(!p)return;lv=p.lv;S.used[p.k]=(S.used[p.k]||0)+1;tail=p.free?" That was a free casting.":` You used a level ${lv} slot. ${left(p.k)} left.`;if(o.on)S.on[o.on]=true;upd()}
+  if(o.conc)tail+=" It needs concentration, so it ends any other concentration spell.";
+  const qd=o.d?[o.d[0]+(o.up||0)*Math.max(0,lv-g[0]),o.d[1]]:null,half=kitOf(S).potent&&!g[0];rollNo++;cur=null;
+  if(o.k==="atk"){
+    cur={a:{n,hit:q.hit,mod:spellMod(e,c),dice:qd,type:o.ty,magic:1,half,left:(o.rays||1)+(o.rays?Math.max(0,lv-g[0]):0)-1,lean:q.adv?1:0}};
+    if(app)return rollD20(n,q.hit,cur.a.lean,cur.a);
+    return tray({t:`${n}: roll to hit`,p:`Roll a d20${q.adv?" twice, keep the higher,":""} and add ${q.hit}. If it hits, roll ${dmg(cur.a)} ${o.ty} damage.${o.rays?` Do that ${cur.a.left+1} times.`:""}${tail}`});
+  }
+  const who=o.sv&&`${SV[o.sv]} save, DC ${q.dc}`;
+  if(o.k==="save"){const l=roll(...qd),x=total(l);return tray(app?{t:`${x} ${o.ty} damage`,p:`They make a ${who}. ${o.half||half?`If they pass, they take ${Math.floor(x/2)}.`:"If they pass, they take nothing."}${tail}`}:{t:n,p:`They make a ${who}. Roll ${qd.join("d")} ${o.ty} damage. ${o.half||half?"Half if they pass.":"Nothing if they pass."}${tail}`})}
+  if(o.k==="eff")return tray({t:`${n}!`,p:`${g[3]} They can resist with a ${who}.${tail}`});
+  if(o.k==="heal"){const more=(o.nomod?0:c.M[e.ab])+(kitOf(S).life&&lv&&!/free/.test(tail)?2+lv:0);if(app){const x=total(roll(...qd))+more;return tray({t:`${n} heals ${x}`,p:tail,b:healed(x)})}return tray({t:n,p:`Roll ${qd.join("d")} and add ${more}. That's how much they heal.${tail}`})}
+  if(o.k==="auto"||o.k==="thp"){const plus=o.each?qd[0]:o.plus||0,ty=o.k==="thp"?"temporary hit points":o.ty+" damage",x=total(roll(...qd))+plus;return tray(app?{t:`${x} ${ty}`,p:(o.each?`${qd[0]} darts, and none of them miss.`:o.k==="thp"?"Lose these before your real hit points.":"No attack roll needed.")+tail}:{t:n,p:`Roll ${qd.join("d")}${plus?` and add ${plus}`:""} for ${ty}. ${o.each?"Each dart always hits.":""}${tail}`})}
+  tray({t:`${n}!`,p:g[3]+tail});
+}
+function nextRay(){if(!cur?.a.left)return;const a={...cur.a,left:cur.a.left-1};cur={a};rollD20(a.n,a.hit,a.lean,a)}
+function useTrick(key,oi){
+  const c=calc(S),k=kitOf(S),app=dice==="app",sp=SP[S.sp];
+  if(key==="sp1"||key==="sp2"){
+    if(left(key)<1)return;S.used[key]=(S.used[key]||0)+1;const u=uses(S)[key],after=left(key)?`${left(key)} left.`:"That was your last one for now.";let t=u.t,p=after;
+    if(key==="sp1"&&S.sp==="dragonborn"&&app){const x=r(10);t=`${x} ${sp.opts[S.opt][0].toLowerCase()} damage`;p=`Anyone who makes the save takes ${Math.floor(x/2)}. ${after}`}
+    if(key==="sp1"&&S.sp==="orc")p="You have 2 temporary hit points. Lose those before your real ones. "+after;
+    if(key==="sp2")S.hp=Math.max(1,S.hp);
+    rollNo++;upd();return tray({t,p});
+  }
+  const t=k.tricks.find(x=>x.k===key),o=oi!==""&&oi!=null&&t?.opts?t.opts[oi]:t;if(!t||!o)return;
+  const cost=o.cost||1;if(t.n&&left(key)<cost)return;if(o.need&&!o.need(S))return;
+  if(t.n)S.used[key]=(S.used[key]||0)+cost;if(o.on)S.on[o.on]=true;o.go?.(S);rollNo++;
+  const after=t.n?(left(key)?` ${left(key)} left.`:" That was your last one for now."):"";let title=o.t,p=(o.say||"")+after,b="";
+  if(o.flat){title=`Heal ${o.flat}`;p=after;b=healed(o.flat)}
+  if(o.roll){
+    const mod=o.roll[2](c),need=`${o.roll[0]}d${o.roll[1]}${mod?` ${mod<0?"−":"+"} ${Math.abs(mod)}`:""}`,x=Math.max(0,total(roll(o.roll[0],o.roll[1]))+mod),save=o.sv?` They make a ${SV[o.sv]} save, DC ${c.sdc}.`:"";
+    if(!app)p=`Roll ${need}.${o.as==="cut"?" "+o.say:""}${save}${o.sv?" Half if they pass.":""}${o.self?" Type the total in and tap Heal.":""}${after}`;
+    else if(o.as==="heal"){if(o.self)S.hp+=x;else b=healed(x);title=`${o.t} heals ${x}`;p=after}
+    else if(o.as==="block"){title=`Block ${x} damage`;p="Take that much off the hit. If nothing is left, you can spend a Focus Point to send it back."}
+    else if(o.as==="cut"){title=`Subtract ${x}`;p="Take that off the enemy's roll, and tell the DM."+after}
+    else if(o.as==="aid"){const h=total(roll(2,6));title=`${x} damage, ${h} healing`;p=`Enemies in the circle make a Constitution save, DC ${c.sdc}. If they pass, they take ${Math.floor(x/2)}. One friend heals ${h}.${after}`;b=healed(h)}
+    else{title=`${x} damage`;p=`${save.trim()} If they pass, they take ${Math.floor(x/2)}.${after}`}
+  }
+  upd();tray({t:title,p,b});
+}
+
+/* ---------- Rendering ---------- */
+function render(keep){
+  if(view==="sheet"&&!S.done)view="home";
+  if(view==="fight"&&!S.done)view="home";
+  const st=STEPS.findIndex(s=>s[0]===view),act=keep&&document.activeElement?.dataset?.act?{a:document.activeElement.dataset.act,v:document.activeElement.dataset.v,i:document.activeElement.dataset.i}:null;
+  const body=V[view]();
+  $("#main").innerHTML=st>=0?`<div class="build">${journal()}<div>${body}</div></div>`:body;
+  $("#top").innerHTML=`<button class="brand" data-act="go" data-v="home">First Adventure</button>${st>=0&&!S.premade?`<ol class="chapters">${STEPS.map((s,i)=>`<li><button data-act="go" data-v="${s[0]}" class="${i===st?"now":i<st?"done":""}" ${i===st?'aria-current="step"':""} ${reachable(s[0])?"":"disabled"}>${s[1]}</button></li>`).join("")}</ol><span class="chapcount">Step ${st+1} of 7</span>`:""}`;
+  const block={class:!S.kit&&"Choose a class to continue",background:!S.bg&&"Choose a background to continue",species:!S.sp&&"Choose a species to continue"}[view];
+  $("#foot").innerHTML=st<0?"":`<div class="foot"><div><button class="btn plain" data-act="back">${S.premade?"Cancel":"Back"}</button>${block?`<span class="hint">${block}</span>`:""}<button class="btn" data-act="next" ${block?"disabled":""}>${S.premade?"Save":st===6?"Finish my hero":"Next: "+STEPS[st+1][1]}</button></div></div>`;
+  $("#legal").style.paddingBottom=st<0?"2rem":"";
+  document.title=(S.name&&st<0&&view!=="home"?S.name+" | ":"")+"First Adventure";
+  justPicked=null;
+  if(act)[...document.querySelectorAll(`[data-act="${act.a}"]`)].find(e=>e.dataset.v===act.v&&e.dataset.i===act.i&&!e.disabled)?.focus({preventScroll:true});
+}
+function go(v,replace){
+  if(!has(V,v))v="home";
+  const i=STEPS.findIndex(s=>s[0]===v);if(i>=0&&!reachable(v))v=need();
+  if(["sheet","fight"].includes(v)&&!S.done)v="home";
+  if(v==="fight")F=null;
+  view=v;swapFrom=null;swapped=null;restMsg="";tray(null);rollNo++;
+  if(location.hash.slice(1)!==v)try{history[replace?"replaceState":"pushState"](null,"","#"+v)}catch{}
+  render();scrollTo(0,0);if(!replace)$("#h")?.focus({preventScroll:true});
+}
+const upd=()=>{settle(S);save();render(true)};
+const any=(a,not)=>{const x=a.filter(y=>y!==not);return x[Math.floor(Math.random()*x.length)]};
+/* add a pick; when full, trade out the oldest one (of the same spell level if there is one) */
+const swapIn=(arr,v,n,g)=>{swapped=null;if(arr.includes(v))return arr;if(arr.length<n)return[...arr,v];const lv=x=>MAGIC[x]?.[0],o=(g==="l"&&arr.find(x=>lv(x)===lv(v)))||arr[0];swapped={g,t:o};return[...arr.filter(x=>x!==o),v]};
+const ACT={
+ go:v=>go(v),
+ start(){const f=()=>{S=fresh();save();go("class")};if(draft())tell("Start over?","You have an unfinished hero. Starting a new one replaces it.",{yes:"Start over",then:f});else f()},
+ resume(){S=draft()||fresh();go(need()||"review")},
+ tab(v){tab=v;render(true)},dice(v){dice=v;store.set("fa-dice",v);tray(null);rollNo++;render(true)},adv(v){adv=+v;render(true)},
+ rr:v=>rollSheet(v),dm:v=>hitDamage(v),add:v=>addExtra(v),ex(v){S.ex=swapIn(S.ex,v,kitOf(S).ex[0],"ex");upd()},ray:()=>nextRay(),use:(v,i)=>useTrick(v,i),cast:v=>castSpell(v),off(v){delete S.on[v];upd()},healme(v){S.hp+=+v||0;tray(null);upd()},
+ jump(){$(".actions").scrollIntoView({block:"center",behavior:still.matches?"auto":"smooth"});$(".actions button").focus({preventScroll:true})},closetray(){rollNo++;tray(null)},
+ loadcode(){loadCode($("#code").value)},
+ async share(){
+  const code=encode(S),text=canLink?location.href.split("#")[0]+"#hero="+code:code,w=canLink?"link":"code";let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch{}
+  tell(ok?`Hero ${w} copied`:`Your hero ${w}`,`${ok?"Paste it into a message to yourself or your DM.":"Select all of this text and copy it."} ${canLink?"Opening it brings up this hero on any device.":"To open it on another device, choose Load a hero on the home page."} It holds the hero as they are now, without damage taken or notes.`,{text});
+ },
+ premade(v){if(!has(PRE,v))return;S=clean(PREMADE(v));save();go("sheet")},pre(v){if(preSel!==v)justPicked=v;preSel=v;render(true);$("#pred")?.scrollIntoView({block:innerWidth<700?"start":"nearest",behavior:still.matches?"auto":"smooth"})},
+ open(v){const h=heroes().find(x=>x.id===v);if(h){S=h;save();go("sheet")}},
+ del(v){const h=heroes().find(x=>x.id===v);if(h)tell(`Delete ${h.name||"this hero"}?`,"You can only get them back with a hero link, code or backup file.",{yes:"Delete",then(){store.set("fa-heroes",heroes().filter(x=>x.id!==v));if(S.id===v)S=draft()||fresh();render()}})},
+ import(){$("#file").click()},
+ term(v){const[t,p]=TERMS[v],k=kitOf(S);tell(t,v==="sub"&&k?`${p}${k.sub}: ${k.subd}.`:v==="crit"&&k?.crit===19?p+" You also do it on a 19.":p)},
+ back(){if(S.premade)return go("sheet");const i=STEPS.findIndex(s=>s[0]===view);go(i?STEPS[i-1][0]:"home")},
+ next(){if(S.premade)return go("sheet");const i=STEPS.findIndex(s=>s[0]===view);if(i===6){S.done=true;settle(S);save();go("sheet")}else go(STEPS[i+1][0])},
+ cls(v){if(kitOf(S)?.cls!==v){ACT.kit(CLS[v].kits[0],v);$("#cld")?.scrollIntoView({block:"nearest",behavior:still.matches?"auto":"smooth"})}},
+ kit(v,p){if(S.kit!==v){if(kitOf(S)?.cls!==KIT[v].cls){S.used={};S.hp=null;S.sk.class=[];S.ex=[]}S.kit=v;S.scores=null;S.style=null;S.boost=null;S.kopt=null;S.on={};S.cs={c:[],l:[]};justPicked=p}upd()},
+ kopt(v){S.kopt=v;upd()},spellsopen(){spellsOpen=!spellsOpen;render(true)},
+ "cs-c":v=>{S.cs.c=swapIn(S.cs.c,v,kitOf(S).can[0],"c");upd()},"cs-l":v=>{S.cs.l=swapIn(S.cs.l,v,kitOf(S).spl[0],"l");upd()},
+ bg(v){if(S.bg!==v){S.bg=v;S.boost=null;justPicked=v}upd()},
+ sp(v){if(S.sp!==v){S.sp=v;S.opt=null;S.lang=[];delete S.used.sp1;delete S.used.sp2;justPicked=v;undouble()}upd()},
+ opt(v){S.opt=v;undouble();upd()},style(v){S.style=v;upd()},
+ swap(v){if(!swapFrom)swapFrom=v;else{if(swapFrom!==v)[S.scores[swapFrom],S.scores[v]]=[S.scores[v],S.scores[swapFrom]];swapFrom=null}upd()},
+ resetscores(){S.scores=null;S.boost=null;swapFrom=null;upd()},
+ even(){S.boost.even=!S.boost.even;upd()},
+ "sk-class":v=>{S.sk.class=swapIn(S.sk.class,v,kitOf(S).cs[0],"class");upd()},"sk-elf":v=>{S.sk.elf=swapIn(S.sk.elf,v,1,"elf");upd()},"sk-any":v=>{S.sk.any=swapIn(S.sk.any,v,S.opt==="skilled"?4:1,"any");upd()},
+ "spell-c":v=>{S.spells.c=swapIn(S.spells.c,v,2,"mc");upd()},"spell-l":v=>{S.spells.l=[v];upd()},
+ rname(){S.name=any(NAMES,S.name);upd()},rquirk(){S.quirk=any(QUIRKS,S.quirk);upd()},rgoal(){S.goal=any(GOALS,S.goal);upd()},
+ edit(){go(S.premade?"persona":"review")},print(){print()},
+ backup(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.href=u;a.download=(S.name||"hero").replace(/[^\w ]/g,"").trim().replace(/ +/g,"-").toLowerCase()+"-first-adventure.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},
+ hurt(){S.hp-=amt();upd()},heal(){S.hp+=amt();upd()},
+ pip(v,i){const n=uses(S)[v].n,u=S.used[v]||0;S.used[v]=+i>=n-u?u-1:u+1;upd()},
+ hitdie(){const x=Math.max(1,r(calc(S).hd)+calc(S).M.con);S.used.hd=(S.used.hd||0)+1;S.hp+=x;restMsg=`Your Hit Die heals ${x}.`;upd()},
+ short(){const u=uses(S);const back=[];for(const k in u)if(u[k].short&&S.used[k]){back.push(u[k].short==="all"?u[k].t:"one use of "+u[k].t);S.used[k]=u[k].short==="all"?0:S.used[k]-1}for(const f of["rage","sacred","innate"])delete S.on[f];restMsg=back.length?`Rested. You got back: ${back.join(", ")}.`:"Rested. You had nothing to get back.";upd()},
+ long(){S.used={};S.on={};S.hp=calc(S).hp;restMsg="Fully rested. Everything is back.";upd()},
+ refight(){F=null;render()},
+ f:v=>fight(v),
+ async roll(v){
+  const o={leap:[5,"You sail over the gap and land beside a very surprised goblin.","You make it most of the way. You're now dangling from a rope, which is at least exciting."],talk:[1,"\"Fine,\" he mutters. \"But you owe me lunch.\" He puts the knife away.","He listens carefully, nods, and saws faster."],throw:[3,"The rock pings off the blade and the knife spins into the canyon.","The rock sails past him and hits a beehive. Now everyone has a problem."]}[v];
+  const bs=[...document.querySelectorAll('[data-act="roll"]')];bs.forEach(b=>b.disabled=true);const n=r(20);await tumble(n,n===20);
+  if(view!=="bridge")return;const t=n+o[0],ok=t>=12;
+  $("#out").innerHTML=`<p class="sum">${n} + ${o[0]} = ${t}. ${ok?"Success!":"Not quite."}</p><p>${o[ok?1:2]}</p>`;$("#after").hidden=false;bs.forEach(b=>b.disabled=false)}
+};
+const amt=()=>Math.max(0,Math.min(99,Math.floor(+$("#amt").value)||0));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled)ACT[b.dataset.act]?.(b.dataset.v,b.dataset.i)});
+document.addEventListener("input",e=>{const k=e.target.dataset.in;if(!k)return;S[k]=e.target.value;save();const s=$("#story");if(s)s.innerHTML=storyLine(S)});
+document.addEventListener("change",e=>{
+  const k=e.target.dataset.ch,v=e.target.value;if(!k)return;
+  if(k==="ba"){if(S.boost.b===v)S.boost.b=S.boost.a;S.boost.a=v}
+  if(k==="bb"){if(S.boost.a===v)S.boost.a=S.boost.b;S.boost.b=v}
+  if(k==="align"||k.startsWith("lang")){if(k==="align")S.align=v;else S.lang[+k[4]]=v;save();return}
+  upd();document.querySelector(`[data-ch="${k}"]`)?.focus();
+});
+$("#file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let h=null;try{if(f.size<1e5)h=clean(JSON.parse(await f.text()))}catch{}
+  if(h?.done){S=h;save();go("sheet")}else tell("That file didn't work","Choose a backup file you saved from a hero's sheet here.")
+});
+const route=()=>/^#hero=/.test(location.hash)?loadCode(location.hash,true):go(location.hash.slice(1)||"home",true);
+addEventListener("popstate",route);
+/* a printed sheet starts fresh, whatever is switched on or used up on screen */
+let kept=null;
+addEventListener("beforeprint",()=>{if(view!=="sheet"||kept)return;kept=S;paper=true;S={...S,used:{},on:{}};render()});
+addEventListener("afterprint",()=>{if(!kept)return;S=kept;kept=null;paper=false;render()});
+S=heroes().find(h=>h.id===store.get("fa-current",null))||clean(store.get("fa-draft",null));
+route();
+</script>
+</body>
+</html>
